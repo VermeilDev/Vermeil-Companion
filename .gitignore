@@ -59,4 +59,7 @@ desktop.ini
 *.keystore
 *.jks
 .scratch/
+important.md
+*.local.md
+
 

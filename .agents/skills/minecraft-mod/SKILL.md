@@ -5,7 +5,7 @@ description: Work on the Vermeil companion Minecraft mod (Java/Fabric/Forge/Mixi
 
 # Working on the Vermeil Companion Mod
 
-This repository (`VermeilDev/companion-private`) is the dedicated home for the Vermeil in-game client companion mod.
+This repository (`VermeilDev/vermeil-companion`) is the dedicated home for the Vermeil in-game client companion mod.
 The modern multi-loader suite lives under `stonecutter/` (Fabric & NeoForge) and the legacy 1.8.9 PvP project
 under `forge/1.8.9/`. Mod id is `vermeil`, package root `com.vermeil`.
 

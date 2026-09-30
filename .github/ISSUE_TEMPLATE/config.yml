@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Vermeil Launcher Issues
+    url: https://github.com/VermeilDev/Vermeil-Launcher/issues
+    about: For desktop launcher bugs, modpack downloads, or account issues.

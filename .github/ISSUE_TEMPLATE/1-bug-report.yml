@@ -1,0 +1,51 @@
+name: Bug Report
+description: Report a defect or unexpected behavior in the Vermeil Companion Mod
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug. Please ensure you are running an official build of the Vermeil Companion Mod.
+  - type: dropdown
+    id: loader
+    attributes:
+      label: Mod Loader
+      description: Which loader were you using when the issue occurred?
+      options:
+        - Fabric
+        - NeoForge
+        - Quilt
+        - Forge 1.8.9
+    validations:
+      required: true
+  - type: input
+    id: mc-version
+    attributes:
+      label: Minecraft Version
+      placeholder: e.g. 26.3, 1.21.11, 1.8.9
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description of the Bug
+      description: Clear and concise description of what happened.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: Step-by-step instructions to reproduce the behavior.
+      placeholder: |
+        1. Launch instance with companion mod enabled
+        2. Equip custom animated cape
+        3. Join world
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Crash Logs or Terminal Output
+      description: Please paste `latest.log` or crash report if applicable.
+      render: text
