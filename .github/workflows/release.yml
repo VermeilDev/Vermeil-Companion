@@ -37,10 +37,10 @@ jobs:
       - name: Build the mods
         run: |
           set -euo pipefail
-          chmod +x stonecutter/gradlew forge/1.8.9/gradlew
+          chmod +x stonecraft/gradlew forge/1.8.9/gradlew
           # Modern multi-loader (Fabric & NeoForge for 1.21.11, 26.1, 26.2, 26.3)
-          sed -i '/^org\.gradle\.java\.home=/d' stonecutter/gradle.properties
-          (cd stonecutter && JAVA_HOME="$JAVA_HOME_25_X64" ./gradlew chiseledBuildAndCollect --console=plain)
+          sed -i '/^org\.gradle\.java\.home=/d' stonecraft/gradle.properties
+          (cd stonecraft && JAVA_HOME="$JAVA_HOME_25_X64" ./gradlew chiseledBuildAndCollect --console=plain)
           # Legacy Forge 1.8.9: classic ForgeGradle 2 on Gradle 3.1 + JDK 8. --no-daemon
           # because the old Gradle shouldn't linger; build pulls in the decomp
           # workspace automatically (3G heap is set in its gradle.properties).
@@ -53,15 +53,15 @@ jobs:
           set -euo pipefail
           TAG="${{ github.event.inputs.tag || github.ref_name }}"
           REPO="${{ github.repository }}"
-          MODVER=$(grep -E '^mod\.version=' stonecutter/gradle.properties | cut -d= -f2 | tr -d '[:space:]')
+          MODVER=$(grep -E '^mod\.version=' stonecraft/gradle.properties | cut -d= -f2 | tr -d '[:space:]')
           echo "Publishing companion mod $MODVER under tag $TAG"
 
           mkdir -p dist
           entries='[]'
           shopt -s nullglob
 
-          # 1. Stage modern multi-loader jars (Fabric & NeoForge) from Stonecutter
-          for jar in stonecutter/build/libs/*.jar; do
+          # 1. Stage modern multi-loader jars (Fabric & NeoForge) from Stonecraft
+          for jar in stonecraft/build/libs/*.jar; do
             file=$(basename "$jar")
             case "$file" in
               *fabric*)   loaders='["fabric","quilt"]' ;;
@@ -70,7 +70,7 @@ jobs:
             esac
             mc_ver="${file##*+mc}"
             mc_ver="${mc_ver%.jar}"
-            extra=$(grep -E '^additional_versions=' "stonecutter/versions/dependencies/${mc_ver}.properties" 2>/dev/null | cut -d= -f2 | tr -d '[:space:]' || true)
+            extra=$(grep -E '^additional_versions=' "stonecraft/versions/dependencies/${mc_ver}.properties" 2>/dev/null | cut -d= -f2 | tr -d '[:space:]' || true)
             if [ -n "$extra" ]; then
               vjson=$(echo "$mc_ver,$extra" | jq -R 'split(",")')
             else

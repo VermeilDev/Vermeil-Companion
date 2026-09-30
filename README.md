@@ -33,18 +33,18 @@ The **Vermeil Companion Mod** is a lightweight, zero-overhead client mod that co
 
 | Project | Minecraft Versions | Loaders | JDK | Hook Mechanism |
 | :--- | :--- | :--- | :---: | :--- |
-| **`stonecutter/`** | 26.1, 26.2, 26.3, 1.21.11 | **Fabric**, **NeoForge** | 25 | Render-state injection (`AvatarRenderer.extractRenderState`) |
+| **`stonecraft/`** | 26.1, 26.2, 26.3, 1.21.11 | **Fabric**, **NeoForge** | 25 | Render-state injection (`AvatarRenderer.extractRenderState`) |
 | **`forge/1.8.9/`** | 1.8.9 | **Forge** | 8 | ASM Coremod redirect (`AbstractClientPlayer.getLocationCape`) |
 
 ---
 
 ### 🛠️ Toolchains & Building
 
-#### 1. Modern Multi-Loader (`stonecutter/`)
+#### 1. Modern Multi-Loader (`stonecraft/`)
 Requires **JDK 25** (Adoptium / Temurin) and Gradle wrapper.
 
 ```bash
-cd stonecutter
+cd stonecraft
 
 # Build all Fabric & NeoForge jars into build/libs/
 ./gradlew chiseledBuildAndCollect

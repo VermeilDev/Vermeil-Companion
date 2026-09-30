@@ -6,7 +6,7 @@ description: Work on the Vermeil companion Minecraft mod (Java/Fabric/Forge/Mixi
 # Working on the Vermeil Companion Mod
 
 This repository (`VermeilDev/vermeil-companion`) is the dedicated home for the Vermeil in-game client companion mod.
-The modern multi-loader suite lives under `stonecutter/` (Fabric & NeoForge) and the legacy 1.8.9 PvP project
+The modern multi-loader suite lives under `stonecraft/` (Fabric & NeoForge) and the legacy 1.8.9 PvP project
 under `forge/1.8.9/`. Mod id is `vermeil`, package root `com.vermeil`.
 
 ## Toolchain (exact, pinned)
@@ -36,10 +36,10 @@ Gradle resolves the project from the **current working directory**, not from whe
 CWD is the companion repo root.
 
 - Modern multi-loader matrix build (Fabric & NeoForge):
-  `.\stonecutter\gradlew.bat -p stonecutter chiseledBuildAndCollect`
-  → builds mod jars in `stonecutter/build/libs/`. Expect `BUILD SUCCESSFUL`.
+  `.\stonecraft\gradlew.bat -p stonecraft chiseledBuildAndCollect`
+  → builds mod jars in `stonecraft/build/libs/`. Expect `BUILD SUCCESSFUL`.
 - Modern dev client run:
-  `.\stonecutter\gradlew.bat -p stonecutter runClient`
+  `.\stonecraft\gradlew.bat -p stonecraft runClient`
 - Legacy Forge 1.8.9 build:
   `.\forge\1.8.9\gradlew.bat -p forge\1.8.9 build --no-daemon`
 - Use `git -C` for git; run `gradlew` with `-p`. PowerShell shell — chain with
@@ -49,9 +49,9 @@ CWD is the companion repo root.
 
 The companion mod uses a clear two-tier structure:
 
-1. **Modern Multi-Loader (`stonecutter/`)**:
+1. **Modern Multi-Loader (`stonecraft/`)**:
    Powered by **Stonecraft** and **Stonecutter**. Unifies modern Minecraft versions across **Fabric** and **NeoForge** (26.1, 26.2, 26.3, 1.21.11) with a single shared Java codebase, conditional preprocessor comments (`//? if fabric`, `//? if neoforge`), and matrix collection via `chiseledBuildAndCollect`.
-   **Always use the `stonecraft` skill** when working on files under `stonecutter/`.
+   **Always use the `stonecraft` skill** when working on files under `stonecraft/`.
 
 2. **Legacy PvP Forge 1.8.9 (`forge/1.8.9/`) — STRICTLY ISOLATED**:
    Forge 1.8.9 requires Java 8, Gradle 3.1, ForgeGradle 2.1, MCP mappings, and an ASM Coremod. It CANNOT be unified with modern versions or run inside Stonecraft (Stonecraft requires Java 17+ and Mojang official mappings). It remains standalone in `forge/1.8.9/`.
@@ -60,7 +60,7 @@ Active Projects:
 
 | Project | Minecraft range | Loader | Java | Hook mechanism |
 |---------|-----------------|--------|------|----------------|
-| `stonecutter/` | 26.1, 26.2, 26.3, 1.21.11 | Fabric & NeoForge | 25 (21 for 1.21.x) | render-state (`AvatarRenderer.extractRenderState`) |
+| `stonecraft/` | 26.1, 26.2, 26.3, 1.21.11 | Fabric & NeoForge | 25 (21 for 1.21.x) | render-state (`AvatarRenderer.extractRenderState`) |
 | `forge/1.8.9/` | 1.8.9 | Forge | 8 | coremod ASM redirect of `AbstractClientPlayer.getLocationCape` |
 
 The Forge 1.8.9 project is the legacy-PvP variant (that audience runs Forge for

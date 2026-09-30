@@ -5,14 +5,14 @@ on:
     branches:
       - main
     paths:
-      - 'stonecutter/**'
+      - 'stonecraft/**'
       - 'forge/**'
       - '.github/workflows/ci.yml'
   pull_request:
     branches:
       - main
     paths:
-      - 'stonecutter/**'
+      - 'stonecraft/**'
       - 'forge/**'
       - '.github/workflows/ci.yml'
   workflow_dispatch:
@@ -45,9 +45,9 @@ jobs:
 
       - name: Build Modern Matrix (Fabric & NeoForge)
         run: |
-          chmod +x stonecutter/gradlew
-          sed -i '/^org\.gradle\.java\.home=/d' stonecutter/gradle.properties
-          (cd stonecutter && JAVA_HOME="$JAVA_HOME_25_X64" ./gradlew chiseledBuildAndCollect --console=plain)
+          chmod +x stonecraft/gradlew
+          sed -i '/^org\.gradle\.java\.home=/d' stonecraft/gradle.properties
+          (cd stonecraft && JAVA_HOME="$JAVA_HOME_25_X64" ./gradlew chiseledBuildAndCollect --console=plain)
 
       - name: Build Legacy Forge 1.8.9
         run: |

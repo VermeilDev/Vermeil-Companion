@@ -30,15 +30,15 @@ All participants in GitHub Issues and discussions are expected to adhere to our 
 
 If you want to build and run the companion mod locally for your own personal use or fork:
 
-### Modern Multi-Loader Matrix (`stonecutter/`)
+### Modern Multi-Loader Matrix (`stonecraft/`)
 - Compiles across **Fabric** and **NeoForge** for Minecraft releases `1.21.11`, `26.1`, `26.2`, `26.3`.
 - Requires **JDK 25** (Adoptium Temurin).
 - Build all jars:
   ```bash
-  cd stonecutter
+  cd stonecraft
   ./gradlew chiseledBuildAndCollect
   ```
-  Artifacts will be emitted to `stonecutter/build/libs/`.
+  Artifacts will be emitted to `stonecraft/build/libs/`.
 
 ### Legacy PvP Forge 1.8.9 (`forge/1.8.9/`)
 - Classic **ForgeGradle 2** on **Gradle 3.1**, running on **JDK 8**.

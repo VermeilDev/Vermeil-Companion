@@ -1,6 +1,6 @@
 ---
 name: stonecraft
-description: MUST USE when working on Minecraft mods in the vermeil-companion repository's stonecutter/ directory. Covers Stonecraft + Stonecutter multi-loader multi-version build pipeline.
+description: MUST USE when working on Minecraft mods in the vermeil-companion repository's stonecraft/ directory. Covers Stonecraft + Stonecutter multi-loader multi-version build pipeline.
 metadata:
   version: "3.0"
 ---
@@ -14,8 +14,8 @@ The companion mod lives in a **dedicated repository**: [`VermeilDev/vermeil-comp
 ## Architecture Overview
 
 The Vermeil companion mod uses a dual architecture:
-1. **Modern Multi-Loader (`stonecutter/`)**:
-   - Handled via **Stonecraft 1.13.1** + **Stonecutter 0.9.8** + **Architectury Loom**.
+1. **Modern Multi-Loader (`stonecraft/`)**:
+   - Handled via **Stonecraft 1.13.1** (by Meza) + **Stonecutter 0.9.8** (by Kikugie) + **Architectury Loom**.
    - Supports modern Minecraft releases across **Fabric** and **NeoForge** (e.g. 26.1, 26.2, 26.3, 1.21.11).
    - Shared Java codebase with Stonecutter conditional preprocessing comments (`//? if fabric`, `//? if neoforge`).
    - Single command matrix compilation via `chiseledBuildAndCollect`.
@@ -34,9 +34,9 @@ The Vermeil companion mod uses a dual architecture:
   $env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-25.0.3.9-hotspot"
   ```
 - **Gradle Execution**:
-  Run from the vermeil-companion repo root using `-p stonecutter`:
+  Run from the vermeil-companion repo root using `-p stonecraft`:
   ```powershell
-  .\stonecutter\gradlew.bat -p stonecutter <task>
+  .\stonecraft\gradlew.bat -p stonecraft <task>
   ```
 - **Canonical VCS Version**:
   The active project committed to git MUST always be the declared `vcsVersion` in `settings.gradle.kts` (currently `26.3-fabric`).
@@ -45,7 +45,7 @@ The Vermeil companion mod uses a dual architecture:
 
 ## Matrix Model & Supported Targets
 
-The matrix is defined in `stonecutter/settings.gradle.kts`:
+The matrix is defined in `stonecraft/settings.gradle.kts`:
 ```kotlin
 stonecutter {
     centralScript = "build.gradle.kts"
@@ -65,7 +65,7 @@ stonecutter {
 }
 ```
 
-Dependency manifests live in `stonecutter/versions/dependencies/<version>.properties`.
+Dependency manifests live in `stonecraft/versions/dependencies/<version>.properties`.
 
 ---
 
@@ -88,28 +88,28 @@ Shared `src/` reflects the currently active target node.
 ### 1. Switch to a target
 To work on, diagnose, or run a specific version-loader target:
 ```powershell
-.\stonecutter\gradlew.bat -p stonecutter "Set active project to <version>-<loader>"
+.\stonecraft\gradlew.bat -p stonecraft "Set active project to <version>-<loader>"
 ```
 Examples:
-- `.\stonecutter\gradlew.bat -p stonecutter "Set active project to 26.3-fabric"`
-- `.\stonecutter\gradlew.bat -p stonecutter "Set active project to 26.3-neoforge"`
+- `.\stonecraft\gradlew.bat -p stonecraft "Set active project to 26.3-fabric"`
+- `.\stonecraft\gradlew.bat -p stonecraft "Set active project to 26.3-neoforge"`
 
 ### 2. Verify the active target
 ```powershell
-.\stonecutter\gradlew.bat -p stonecutter buildActive
+.\stonecraft\gradlew.bat -p stonecraft buildActive
 ```
 
 ### 3. Run client in development
 To smoke-test the active target in-game with Vermeil cape rendering:
 ```powershell
-.\stonecutter\gradlew.bat -p stonecutter runClient
+.\stonecraft\gradlew.bat -p stonecraft runClient
 ```
-*Note: In dev mode, the cape directory defaults to `run/vermeil/`. Sync the active cape texture from `$env:LOCALAPPDATA\Vermeil\companion\cape\cape.png` into `stonecutter/run/vermeil/cape.png` before launching.*
+*Note: In dev mode, the cape directory defaults to `run/vermeil/`. Sync the active cape texture from `$env:LOCALAPPDATA\Vermeil\companion\cape\cape.png` into `stonecraft/run/vermeil/cape.png` before launching.*
 
 ### 4. Reset to canonical project
 Always reset after completing target-specific work:
 ```powershell
-.\stonecutter\gradlew.bat -p stonecutter "Reset active project"
+.\stonecraft\gradlew.bat -p stonecraft "Reset active project"
 ```
 
 ---
@@ -118,10 +118,10 @@ Always reset after completing target-specific work:
 
 To compile and collect all jars across the entire matrix (Fabric + NeoForge across all configured versions):
 ```powershell
-.\stonecutter\gradlew.bat -p stonecutter chiseledBuildAndCollect
+.\stonecraft\gradlew.bat -p stonecraft chiseledBuildAndCollect
 ```
 Artifacts are emitted to:
-`stonecutter/build/libs/`
+`stonecraft/build/libs/`
 - `vermeil-fabric-<modVersion>+mc<version>.jar`
 - `vermeil-neoforge-<modVersion>+mc<version>.jar`
 
@@ -133,7 +133,7 @@ Artifacts are emitted to:
    - Fabric Loader & Fabric API version on https://fabricmc.net/develop or Modrinth.
    - NeoForge version on https://maven.neoforged.net/releases/net/neoforged/neoforge/.
 2. **Add Dependency Manifest**:
-   - Create `stonecutter/versions/dependencies/<version>.properties`.
+   - Create `stonecraft/versions/dependencies/<version>.properties`.
    - Specify `minecraft_version`, `loader_version`, `fabric_version`, and `neoforge_version`.
 3. **Declare in `settings.gradle.kts`**:
    - Add `mc("<version>", "fabric", "neoforge")` to the `stonecutter.shared` block.
