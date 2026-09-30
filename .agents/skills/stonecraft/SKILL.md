@@ -9,7 +9,7 @@ metadata:
 
 ## Repository Context
 
-The companion mod lives in a **dedicated repository**: [`VermeilDev/vermeil-companion`](https://github.com/VermeilDev/vermeil-companion), cloned locally at `c:\Users\Kylle\Documents\vermeil-companion`. It is registered as a separate workspace resource in the Antigravity project config. All paths below are relative to that repo root.
+The companion mod lives in a **dedicated repository**: [`VermeilDev/vermeil-companion`](https://github.com/VermeilDev/vermeil-companion), cloned locally as a dedicated workspace. It is registered as a separate workspace resource in the Antigravity project config. All paths below are relative to that repo root.
 
 ## Architecture Overview
 
