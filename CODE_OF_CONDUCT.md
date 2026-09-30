@@ -1,75 +1,49 @@
-# Contributor Covenant Code of Conduct
+# Community Code of Conduct
 
-## Our Pledge
+Vermeil is an open-source project maintained by a solo developer, built with a commitment to privacy, craft, and transparency.
 
-We as members, contributors, and leaders pledge to make participation in our
-community a harassment-free experience for everyone, regardless of age, body
-size, visible or invisible disability, ethnicity, sex characteristics, gender
-identity and expression, level of experience, education, socio-economic status,
-nationality, personal appearance, race, caste, color, religion, or sexual
-identity and orientation.
+This Code of Conduct outlines expectations for all community interactions—including GitHub Issues, discussions, and issue trackers—to ensure conversations remain constructive, respectful, and productive.
 
-We pledge to act and interact in ways that contribute to an open, welcoming,
-diverse, inclusive, and healthy community.
+---
 
-## Our Standards
+## 1. Project Nature & Participation Scope
 
-Examples of behavior that contributes to a positive environment for our
-community include:
+- **Open Source, Solo Maintained**: The source code of Vermeil Companion is publicly available under the GNU General Public License v3.0 for auditability, privacy verification, and personal forks.
+- **Closed to Code Contributions**: We do not accept unsolicited pull requests, external code contributions, or architecture refactors. Pull requests will be closed without review.
+- **Welcome Interactions**: Community participation is welcomed in the form of **reproducible bug reports**, **diagnostics**, and **thoughtful feature discussions** via GitHub Issues.
 
-* Demonstrating empathy and kindness toward other people
-* Being respectful of differing opinions, viewpoints, and experiences
-* Giving and gracefully accepting constructive feedback
-* Accepting responsibility and apologizing to those affected by our mistakes,
-  and learning from the experience
-* Focusing on what is best not just for us as individuals, but for the
-  overall community
+---
 
-Examples of unacceptable behavior include:
+## 2. Expected Standards
 
-* The use of sexualized language or imagery, and sexual attention or advances of
-  any kind
-* Trolling, insulting or derogatory comments, and personal or political attacks
-* Public or private harassment
-* Publishing others' private information, such as a physical or email
-  address, without their explicit permission
-* Other conduct which could reasonably be considered inappropriate in a
-  professional setting
+When opening issues or participating in discussions:
 
-## Enforcement Responsibilities
+- **Be Respectful & Civil**: Treat fellow users and the maintainer with courtesy. Different viewpoints are welcome when expressed constructively.
+- **Be Actionable & Specific**: When reporting a bug, provide concrete reproduction steps, system details (OS, Minecraft version, mod loader), and relevant crash/game logs.
+- **Respect Boundaries & Time**: This is a free, open-source project maintained on personal time. Entitlement, hostile demands, or abusive pressure will not be tolerated.
+- **Focus on the Software**: Discussions must remain focused on the technical aspects of Vermeil, Minecraft client interoperability, and companion mod architecture.
 
-Community leaders are responsible for clarifying and enforcing our standards of
-acceptable behavior and will take appropriate and fair corrective action in
-response to any behavior that they deem inappropriate, threatening, offensive,
-or harmful.
+---
 
-Community leaders have the right and responsibility to remove, edit, or reject
-comments, commits, code, wiki edits, issues, and other contributions that are
-not aligned to this Code of Conduct, and will communicate reasons for moderation
-decisions when appropriate.
+## 3. Unacceptable Behavior
 
-## Scope
+The following behaviors will result in immediate moderation action (issue closure, comment removal, or repository block):
 
-This Code of Conduct applies within all community spaces, and also applies when
-an individual is officially representing the community in public spaces.
-Examples of representing our community include using an official e-mail address,
-posting via an official social media account, or acting as an appointed
-representative at an online or offline event.
+- Harassment, insulting, derogatory, or demeaning language.
+- Trolling, personal attacks, or bad-faith arguments.
+- Spam, duplicate issue flooding, or demanding priority attention.
+- Publishing others' private information (doxxing) or violating personal privacy.
+- Disruptive conduct that distracts from productive problem-solving.
 
-## Enforcement
+---
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders at [VermeilDev on GitHub](https://github.com/VermeilDev).
-All complaints will be reviewed and investigated promptly and fairly.
+## 4. Moderation & Enforcement
 
-All community leaders are obligated to respect the privacy and security of the
-reporter of any incident.
+The maintainer reserves the sole right to:
 
-## Attribution
+1. Close, lock, or remove issues, comments, or discussions that violate these standards or waste maintainer bandwidth.
+2. Temporarily or permanently ban accounts engaging in persistent harassment, abuse, or spam across the `VermeilDev` organization.
 
-This Code of Conduct is adapted from the [Contributor Covenant][homepage],
-version 2.1, available at
-[https://www.contributor-covenant.org/version/2/1/code_of_conduct.html][v2.1].
+---
 
-[homepage]: https://www.contributor-covenant.org
-[v2.1]: https://www.contributor-covenant.org/version/2/1/code_of_conduct.html
+*Thank you for helping keep Vermeil a clean, respectful, and privacy-first space.*
