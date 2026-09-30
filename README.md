@@ -77,6 +77,16 @@ Vermeil uses a **download-on-demand** architecture:
 
 ---
 
+### 💖 Acknowledgements & Built With
+
+The Vermeil Companion Mod builds on the incredible tooling created by the Minecraft modding community:
+* **[Stonecraft](https://stonecraft.meza.gg/)** by [meza](https://github.com/meza) — Modern multi-loader and multi-version Gradle workspace orchestration.
+* **[Stonecutter](https://github.com/kikugie/stonecutter)** by [kikugie](https://github.com/kikugie) — Active version controller, conditional preprocessor, and matrix compiler.
+* **[Architectury Loom](https://github.com/architectury/architectury-loom)** — Advanced Gradle plugin for modern Minecraft mod compilation.
+* **[Fabric](https://fabricmc.net/)**, **[NeoForge](https://neoforged.net/)**, and **[Minecraft Forge](https://files.minecraftforge.net/)** — Mod loader foundations.
+
+---
+
 ### 📜 License
 
 Licensed under the **GNU General Public License v3.0** (GPL-3.0). See [LICENSE](LICENSE) for details.
