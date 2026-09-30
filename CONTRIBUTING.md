@@ -1,6 +1,6 @@
 # Contributing to Vermeil Companion
 
-Vermeil Companion is an open-source project maintained by a solo developer. The source code is publicly accessible for auditability, privacy verification, and personal forks.
+Vermeil Companion is an open-source project guided by its creator and project lead. The source code is publicly accessible for auditability, privacy verification, and personal forks.
 
 ---
 
@@ -9,7 +9,7 @@ Vermeil Companion is an open-source project maintained by a solo developer. The 
 To maintain architectural cohesion across loaders and keep maintenance sustainable, Vermeil Companion does not accept external code contributions:
 
 - **No Pull Requests**: Unsolicited PRs, automated dependency bumps, or refactors will be closed without review.
-- **No External Commits**: All codebase changes are authored and maintained directly by the project maintainer.
+- **No External Commits**: All codebase changes are directed and maintained by the creator and project lead.
 
 If you wish to make custom changes, add new features, or experiment with the code, you are encouraged to **fork the repository** under the terms of the [GNU General Public License v3.0](LICENSE).
 
