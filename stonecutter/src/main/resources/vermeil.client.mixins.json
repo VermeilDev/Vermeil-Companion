@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "com.vermeil.client.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"AbstractClientPlayerMixin",
+		"AvatarRendererMixin",
+		"MinecraftClientMixin",
+		"VermeilMenuButtonMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
