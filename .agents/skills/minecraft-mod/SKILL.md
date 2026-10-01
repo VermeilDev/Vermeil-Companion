@@ -1,11 +1,11 @@
 ---
 name: minecraft-mod
-description: Work on the Vermeil companion Minecraft mod (Java/Fabric/Forge/Mixin). Use when writing or changing mod code, adding a cape/render feature, hooking the game with a Mixin or coremod, resolving mappings, or building/running the mod with Gradle. Relevant terms include fabric, forge, mixin, coremod, java, gradle, loom, forgegradle, cape, render, companion, genSources, setupDecompWorkspace, runClient.
+description: Work on the Vermeil Companion Minecraft mod (Java/Fabric/Forge/Mixin). Use when writing or changing mod code, adding a cape/render feature, hooking the game with a Mixin or coremod, resolving mappings, or building/running the mod with Gradle. Relevant terms include fabric, forge, mixin, coremod, java, gradle, loom, forgegradle, cape, render, companion, genSources, setupDecompWorkspace, runClient.
 ---
 
 # Working on the Vermeil Companion Mod
 
-This repository (`VermeilDev/vermeil-companion`) is the dedicated home for the Vermeil in-game client companion mod.
+This repository (`VermeilDev/vermeil-companion`) is the dedicated home for the Vermeil Companion in-game client mod.
 The modern multi-loader suite lives under `stonecraft/` (Fabric & NeoForge) and the legacy 1.8.9 PvP project
 under `forge/1.8.9/`. Mod id is `vermeil`, package root `com.vermeil`.
 
