@@ -2,7 +2,7 @@
 
 **Vermeil Companion** is the in-game Minecraft: Java Edition client mod for the [Vermeil Launcher](https://github.com/VermeilDev/Vermeil-Launcher). It provides animated capes, cosmetics, and client integrations with zero game-loop latency.
 
-> **Workspace Context:** This repository (`VermeilDev/vermeil-companion`) is a separate Antigravity workspace resource alongside the launcher repo. When the user says "add a folder to the workspace," they mean **register it in the Antigravity project config** (`~/.gemini/config/projects/<id>.json`), NOT copy files into this directory.
+> **Repository Context:** This repository (VermeilDev/vermeil-companion) is maintained separately from the desktop launcher codebase (Vermeil-Launcher). All Java mod source code, Mixins, ASM transformers, and build tools live exclusively here.
 
 ## Structure
 
