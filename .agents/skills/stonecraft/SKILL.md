@@ -28,10 +28,9 @@ The Vermeil companion mod uses a dual architecture:
 ## Toolchain & Dev Environment
 
 - **JDK 25** (Eclipse Adoptium Temurin 25.0.3+9):
-  The launcher host environment requires Java 25 for Minecraft 26.x builds.
   Before running Gradle tasks in PowerShell, ensure `JAVA_HOME` is set:
   ```powershell
-  $env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-25.0.3.9-hotspot"
+  $env:JAVA_HOME = "<path-to-jdk25>" # e.g. "C:\Program Files\Eclipse Adoptium\jdk-25..."
   ```
 - **Gradle Execution**:
   Run from the vermeil-companion repo root using `-p stonecraft`:
