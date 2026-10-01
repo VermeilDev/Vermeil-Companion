@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "vermeil",
+  "version": "${version}",
+  "name": "Vermeil Companion",
+  "description": "Companion mod for Vermeil Launcher",
+  "authors": [
+    "VermeilDev"
+  ],
+  "contact": {
+    "homepage": "https://vermeillauncher.app",
+    "sources": "https://github.com/VermeilDev/vermeil-companion",
+    "issues": "https://github.com/VermeilDev/Vermeil-Launcher/issues"
+  },
+  "license": "GPL-3.0-or-later",
+  "icon": "assets/vermeil/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.vermeil.VermeilMod"
+    ]
+  },
+  "mixins": [
+    "vermeil.client.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": "*",
+    "fabric-api": ">=${fabricVersion}",
+    "minecraft": ">=${minecraftVersionVirtual}"
+  }
+}

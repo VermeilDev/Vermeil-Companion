@@ -1,0 +1,8 @@
+version: 2
+updates:
+  # Security alert-only mode for GitHub Actions (0 automated PRs)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0

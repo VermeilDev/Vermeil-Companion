@@ -1,0 +1,65 @@
+# =============================================================================
+# Gradle & Java Build Outputs
+# =============================================================================
+.gradle/
+build/
+out/
+classes/
+bin/
+tmp/
+*.hprof
+hs_err_*.log
+replay_*.log
+*.jfr
+
+# =============================================================================
+# Minecraft Client Runs & Logs (ForgeGradle / Loom / Stonecutter)
+# =============================================================================
+run/
+runs/
+versions/**/build/
+versions/**/src/
+versions/**/.gradle/
+versions/**/run/
+versions/**/runs/
+.loom/
+.stonecutter/
+stonecutter.active
+
+# =============================================================================
+# IDEs & Editor Configuration
+# =============================================================================
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+*.launch
+eclipse/
+
+# =============================================================================
+# Operating System & Temp Files
+# =============================================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.bak
+
+# =============================================================================
+# Secrets, Keys & Signing Keystores (Never Commit)
+# =============================================================================
+.env
+.env.*
+*.key
+*.keystore
+*.jks
+.scratch/
+important.md
+*.local.md
+
+

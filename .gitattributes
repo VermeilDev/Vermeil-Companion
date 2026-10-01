@@ -1,0 +1,12 @@
+# Set default behavior to automatically normalize line endings
+* text=auto eol=lf
+
+# Explicit line ending rules for scripts
+*.bat text eol=crlf
+gradlew text eol=lf
+
+# Binary files
+*.jar binary
+*.png binary
+*.ico binary
+*.webp binary
