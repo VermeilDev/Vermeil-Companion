@@ -9,7 +9,7 @@ metadata:
 
 ## Repository Context
 
-The companion mod lives in a **dedicated repository**: [`VermeilDev/vermeil-companion`](https://github.com/VermeilDev/vermeil-companion), cloned locally as a dedicated workspace. All paths below are relative to that repo root.
+The companion mod lives in a **dedicated repository**: [`VermeilDev/Vermeil-Companion`](https://github.com/VermeilDev/Vermeil-Companion), cloned locally as a dedicated workspace. All paths below are relative to that repo root.
 
 ## Architecture Overview
 

@@ -2,13 +2,13 @@
 
 **Vermeil Companion** is the official in-game Minecraft: Java Edition client mod for the [Vermeil Launcher](https://github.com/VermeilDev/Vermeil-Launcher). It provides animated capes, cosmetics, and client integrations with zero game-loop latency.
 
-This document is the single source of truth for AI agents (Antigravity, Gemini) and the project maintainer when working within `vermeil-companion`.
+This document is the single source of truth for AI agents (Antigravity, Gemini) and the project maintainer when working within `Vermeil-Companion`.
 
 > **Workspace Terminology & Multi-Repository Architecture:**
 > 1. **Multi-Repository Architecture:** When working with sibling repositories, configure workspace or project resources to reference sibling directories rather than copying external project files into the companion mod directory.
-> 2. **Desktop Launcher Boundary Invariant:** The client companion mod codebase (`vermeil-companion`) is strictly Java, Gradle, Stonecraft / Stonecutter, and ForgeGradle 2. The desktop launcher is maintained in its dedicated sibling repository ([`VermeilDev/Vermeil-Launcher`](https://github.com/VermeilDev/Vermeil-Launcher)) in Rust (Tauri 2) and SolidJS (TypeScript).
+> 2. **Desktop Launcher Boundary Invariant:** The client companion mod codebase (`Vermeil-Companion`) is strictly Java, Gradle, Stonecraft / Stonecutter, and ForgeGradle 2. The desktop launcher is maintained in its dedicated sibling repository ([`VermeilDev/Vermeil-Launcher`](https://github.com/VermeilDev/Vermeil-Launcher)) in Rust (Tauri 2) and SolidJS (TypeScript).
 >    - All Rust backend logic, Tauri IPC commands, SolidJS UI screens, and Tactile Bento CSS live exclusively in `Vermeil-Launcher`.
->    - All Java mod source code, Mixins, ASM transformers, and Gradle build scripts live exclusively in `vermeil-companion`.
+>    - All Java mod source code, Mixins, ASM transformers, and Gradle build scripts live exclusively in `Vermeil-Companion`.
 >    - If a user prompt asks to edit, debug, or build the desktop launcher, operate directly in the `Vermeil-Launcher` sibling workspace (`../Vermeil-Launcher`).
 >    - Within the launcher repo, this companion mod is strictly a runtime download dependency consumed via `launcher/src-tauri/src/services/companion_mod.rs`.
 
@@ -40,7 +40,7 @@ Lazy means efficient, not careless. The best code is the code never written.
 ## 2. Project Architecture & Loader Isolation
 
 ```
-vermeil-companion/
+Vermeil-Companion/
 ├── stonecraft/              # Modern multi-loader (Fabric & NeoForge) via Stonecraft & Stonecutter
 │   ├── src/                 # Shared Java source (preprocessed by Stonecutter)
 │   ├── versions/            # Per-version dependency manifests (1.21.11, 26.1, 26.2, 26.3)
@@ -88,7 +88,7 @@ The companion mod interacts with `Vermeil-Launcher` via a lightweight, local-onl
    Defaults to `%LOCALAPPDATA%\Vermeil\companion\` (Windows) or `~/.local/share/Vermeil/companion/` (Linux).
 2. **Settings Synchronization:** The desktop launcher writes `vermeil-settings.json` on instance launch. The companion mod reads this file asynchronously at startup to hydrate client options (FOV zoom, video settings, Discord Rich Presence).
 3. **Capes & Cosmetics:** The desktop launcher bakes and crops static and animated capes into `cape/cape.png` and `cape/meta.json` within the companion data directory. The mod loads the texture into Minecraft's `TextureManager` and binds it to the local player.
-4. **Download-on-Demand Distribution:** Mod jars are **never** bundled into the launcher binary. When a release tag (`v*`) is pushed to `vermeil-companion`, GitHub Actions compiles all targets and publishes jars named `vermeil-<loader>-<modVersion>+<mcVersion>.jar` alongside a verified `companion-manifest.json` with SHA-1 hashes. The launcher downloads the matching jar on demand.
+4. **Download-on-Demand Distribution:** Mod jars are **never** bundled into the launcher binary. When a release tag (`v*`) is pushed to `Vermeil-Companion`, GitHub Actions compiles all targets and publishes jars named `vermeil-<loader>-<modVersion>+<mcVersion>.jar` alongside a verified `companion-manifest.json` with SHA-1 hashes. The launcher downloads the matching jar on demand.
 
 ---
 
@@ -99,7 +99,7 @@ The companion mod interacts with `Vermeil-Launcher` via a lightweight, local-onl
 - Never add external network connections or phone-home pings. All state exchanges remain local to the user's filesystem.
 
 ### Closed Contribution Policy:
-- As detailed in `CONTRIBUTING.md`, `vermeil-companion` maintains a **Closed Contribution Policy**.
+- As detailed in `CONTRIBUTING.md`, `Vermeil-Companion` maintains a **Closed Contribution Policy**.
 - External pull requests are automatically closed with instructions for independent forks under the GPLv3 license.
 - AI agents and maintainers must not invite external PR submissions.
 
@@ -113,7 +113,7 @@ The companion mod interacts with `Vermeil-Launcher` via a lightweight, local-onl
 
 ## 5. Verification Gates & Build Commands
 
-Before committing any changes to `vermeil-companion`, run these verification gates:
+Before committing any changes to `Vermeil-Companion`, run these verification gates:
 
 1. **Privacy & Path Scanner:**
    ```powershell

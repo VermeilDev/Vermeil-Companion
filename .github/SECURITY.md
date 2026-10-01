@@ -6,7 +6,7 @@ If you discover a security vulnerability in the Vermeil Companion Mod, please re
 
 **Do NOT open a public issue for security vulnerabilities.**
 
-Use GitHub's [private vulnerability reporting](https://github.com/VermeilDev/vermeil-companion/security/advisories/new) on this repository.
+Use GitHub's [private vulnerability reporting](https://github.com/VermeilDev/Vermeil-Companion/security/advisories/new) on this repository.
 
 Include:
 - Description of the vulnerability
