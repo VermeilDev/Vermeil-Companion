@@ -1,6 +1,6 @@
 ---
 name: stonecraft
-description: MUST USE when working on Minecraft mods in the vermeil-companion repository's stonecraft/ directory. Covers Stonecraft + Stonecutter multi-loader multi-version build pipeline.
+description: MUST USE when working on Minecraft mods in the Vermeil Companion repository's stonecraft/ directory. Covers Stonecraft + Stonecutter multi-loader multi-version build pipeline.
 metadata:
   version: "3.0"
 ---
@@ -13,7 +13,7 @@ The companion mod lives in a **dedicated repository**: [`VermeilDev/vermeil-comp
 
 ## Architecture Overview
 
-The Vermeil companion mod uses a dual architecture:
+The Vermeil Companion mod uses a dual architecture:
 1. **Modern Multi-Loader (`stonecraft/`)**:
    - Handled via **Stonecraft 1.13.1** (by Meza) + **Stonecutter 0.9.8** (by Kikugie) + **Architectury Loom**.
    - Supports modern Minecraft releases across **Fabric** and **NeoForge** (e.g. 26.1, 26.2, 26.3, 1.21.11).
@@ -33,7 +33,7 @@ The Vermeil companion mod uses a dual architecture:
   $env:JAVA_HOME = "<path-to-jdk25>" # e.g. "C:\Program Files\Eclipse Adoptium\jdk-25..."
   ```
 - **Gradle Execution**:
-  Run from the vermeil-companion repo root using `-p stonecraft`:
+  Run from the Vermeil Companion repo root using `-p stonecraft`:
   ```powershell
   .\stonecraft\gradlew.bat -p stonecraft <task>
   ```
