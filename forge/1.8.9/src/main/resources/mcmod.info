@@ -5,8 +5,8 @@
     "description": "Companion mod for the Vermeil launcher. Renders the launcher's local custom capes in-game.",
     "version": "${version}",
     "mcversion": "${mcversion}",
-    "url": "https://github.com/VermeilDev/Vermeil-Launcher",
-    "authorList": [],
+    "url": "https://github.com/VermeilDev/vermeil-companion",
+    "authorList": ["VermeilDev"],
     "logoFile": ""
   }
 ]
