@@ -15,17 +15,18 @@
 
 ### 🌟 Overview
 
-The **Vermeil Companion Mod** is a lightweight, zero-overhead client mod that connects running Minecraft instances directly to the Vermeil desktop launcher. It enables real-time custom cape rendering, seamless settings synchronization, and launcher client integration without degrading render performance or introducing game-loop stutter.
+The **Vermeil Companion Mod** is a lightweight, zero-overhead client mod that connects running Minecraft instances directly to the Vermeil desktop launcher. It delivers real-time 3D Title Screen dioramas, Obsidian Studio in-game menus, a unified searchable settings hub (`RShift`), custom cape rendering, lightweight QoL utilities, and live launcher theme synchronization without degrading gameplay performance.
 
 ---
 
 ### ✨ Features
 
-* 🎴 **Custom Cape Rendering:** Renders custom static and animated player capes designed in the launcher's 3D Character Studio.
-* ⚡ **Zero-Overhead Memory Footprint:** Uses native texture registration and render-state extraction rather than intrusive tick handlers.
-* 🎛️ **Launcher Sync:** Seamlessly reads instance settings and runtime flags via `-Dvermeil.dataDir`.
-* 🛡️ **PvP & Camera Ergonomics:** Smooth dynamic FOV adjustments and client options backported to legacy PvP versions.
-* 🌐 **Multi-Loader Support:** First-class support for modern Fabric, NeoForge, and legacy 1.8.9 PvP Forge.
+* 🏔️ **3D Voxel Title Dioramas:** Real-time depth-tested 3D scenes (Cherry Shrine, Snowy Village, Lush Cave) with 3D extruded clouds, radial firelight, ambient particles, and your live mouse-tracking player character — automatically released from memory in-world.
+* 🖥️ **Obsidian Studio Menus & Unified Settings (`RShift`):** Custom Title, Pause, World Select, and Multiplayer screens paired with a centered searchable settings hub covering Vermeil options, vanilla controls/video/audio/packs/language, and third-party mod screens.
+* 🎴 **Custom Cape Rendering:** Renders custom static and animated player capes designed in the launcher's 3D Character Studio with full cloth-physics mod compatibility.
+* 🔭 **Lightweight QoL & Minimal HUD:** Smooth camera zoom (`Hold C`), Fullbright, Low Fire overlay reduction, Dynamic FOV control across all versions, and an optional compact HUD pill.
+* 🎨 **Live Launcher Sync:** Automatically syncs accent themes, capes, and runtime settings via `-Dvermeil.dataDir`.
+* 🌐 **Multi-Loader Support:** First-class support for modern Fabric, NeoForge (`1.21.11`, `26.1`–`26.3`), and legacy `1.8.9` Forge.
 
 ---
 

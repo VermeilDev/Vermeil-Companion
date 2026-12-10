@@ -1,3 +1,18 @@
+## 0.3.0
+
+Major companion mod revamp bringing real-time 3D Title Screen dioramas, Obsidian Studio menus, unified searchable settings, QoL utilities, and an optional minimal HUD across modern Fabric/NeoForge (`1.21.11`, `26.1`–`26.3`) and legacy Forge `1.8.9`.
+
+### Added
+- **3D Voxel Title Screen Dioramas**: Full-screen, depth-tested 3D scenes (**Cherry Shrine / Twilight Shrine**, **Snowy Village**, **Lush Cave**, plus classic vanilla panorama) featuring organic heightfields, directional twilight shadows, warm radial campfire and lantern lighting, animated campfire fire sprites, 3D extruded vanilla-style clouds, vanilla full moon, gentle ambient particles, and your live 3D mouse-tracking player character wearing your active custom cape.
+- **Obsidian Studio Custom Menus**: Cohesive custom Title Screen, In-Game Pause Menu, Singleplayer World Selector, and Multiplayer Server List with launcher accent theme synchronization (`config.json`).
+- **Unified Searchable Settings (`RShift`)**: Centered modal settings hub combining Vermeil options (`Interface`, `QoL`, `HUD`) with Minecraft settings (`Video`, `Audio`, `Controls` with interactive keycap cluster + mouse diagram, `Packs`, `General` with Skin Layers and inline searchable Language picker, and `Mods` integration).
+- **Quality of Life & Minimal HUD**: Smooth camera zoom (`Hold C` with mouse-wheel magnification), Fullbright toggle (restores gamma cleanly on disable), Low Fire overlay reduction, Dynamic FOV slider across all versions, and a compact optional HUD pill (FPS, coordinates, biome, facing direction, and armor durability).
+- **Legacy Forge 1.8.9 Parity**: Full 3D native-block Title Screen dioramas, live 3D player with custom cape rendering, Obsidian Studio menus, unified settings, QoL features, and HUD ported to Java 8 / Forge `1.8.9`.
+
+### Performance & Compatibility
+- **Zero In-World Title Overhead**: Automatically releases baked 3D diorama meshes from heap memory as soon as you join a world.
+- **Sodium & Mod Ecosystem Compatibility**: Native animated sprite rendering and automatic discovery of installed mod config screens (e.g., Sodium Video Settings, Mod Menu / Forge mod screens).
+
 ## 0.2.5
 
 Companion mod jars for the in-game cape feature. Installed automatically by the launcher; not meant to be downloaded by hand.

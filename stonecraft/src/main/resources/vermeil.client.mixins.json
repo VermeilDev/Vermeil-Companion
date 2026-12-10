@@ -5,7 +5,14 @@
 	"client": [
 		"AbstractClientPlayerMixin",
 		"AvatarRendererMixin",
+		"CameraZoomMixin",
+		"FullbrightMixin",
+		"GuiDioramaMixin",
+		"GuiHudMixin",
+		"LowFireMixin",
 		"MinecraftClientMixin",
+		"MouseHandlerMixin",
+		"TitleScreenRedirectMixin",
 		"VermeilMenuButtonMixin"
 	],
 	"injectors": {
