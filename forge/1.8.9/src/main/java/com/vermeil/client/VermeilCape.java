@@ -101,6 +101,14 @@ public final class VermeilCape {
 		return INSTANCE.capeFor(player);
 	}
 
+	public static boolean isActive() {
+		return INSTANCE.active;
+	}
+
+	public static boolean isCapeDisabled() {
+		return INSTANCE.capeDisabled;
+	}
+
 	public static void refresh(final Minecraft mc) {
 		if (mc == null) {
 			return;
@@ -149,7 +157,7 @@ public final class VermeilCape {
 			return;
 		}
 		Minecraft mc = Minecraft.getMinecraft();
-		if (mc == null || mc.thePlayer == null) {
+		if (mc == null) {
 			return;
 		}
 		if (tickCounter++ % RELOAD_INTERVAL_TICKS == 0) {
