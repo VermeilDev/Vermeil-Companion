@@ -31,7 +31,6 @@ import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -394,7 +393,7 @@ public class VermeilSettingsScreen extends Screen {
 							VermeilMod.MOD_ID,
 							"dynamic/pack_" + Integer.toHexString(id.hashCode()) + "_" + safeKey
 						);
-						this.minecraft.getTextureManager().register(texId, new DynamicTexture(() -> texId.toString(), img));
+						VermeilDraw.registerDynamicTexture(this.minecraft, texId, texId.toString(), img);
 						loaded = texId;
 					}
 				} catch (Exception ignored) {
@@ -414,7 +413,7 @@ public class VermeilSettingsScreen extends Screen {
 						VermeilMod.MOD_ID,
 						"dynamic/pack_" + Integer.toHexString(id.hashCode()) + "_" + safeKey
 					);
-					this.minecraft.getTextureManager().register(texId, new DynamicTexture(() -> texId.toString(), img));
+					VermeilDraw.registerDynamicTexture(this.minecraft, texId, texId.toString(), img);
 					loaded = texId;
 				}
 			}
@@ -889,9 +888,7 @@ public class VermeilSettingsScreen extends Screen {
 	}
 
 	private void playClick() {
-		if (this.minecraft != null) {
-			this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-		}
+		VermeilDraw.playClickSound(this.minecraft);
 	}
 
 	private boolean isKeyConflict(final KeyMapping km) {
@@ -2483,7 +2480,23 @@ public class VermeilSettingsScreen extends Screen {
 		}
 	}
 
-	//? if >=26.1 {
+	//? if >=26.4 {
+	/*@Override
+	public void extractBackground(final net.minecraft.client.gui.GuiGraphicsExtractor gfx) {
+		if (parent instanceof VermeilTitleScreen title) {
+			title.renderLiveBackdrop(new VermeilDraw(gfx, this.font), gfx.mouseX(), gfx.mouseY(), gfx.partialTicks(), false);
+		}
+	}
+
+	@Override
+	public void extractRenderState(final net.minecraft.client.gui.GuiGraphicsExtractor gfx) {
+		if (parent instanceof VermeilTitleScreen title) {
+			title.renderLiveBackdrop(new VermeilDraw(gfx, this.font), gfx.mouseX(), gfx.mouseY(), gfx.partialTicks(), false);
+		}
+		renderWorkbench(new VermeilDraw(gfx, this.font), gfx.mouseX(), gfx.mouseY());
+	}
+	*///?}
+	//? if >=26.1 <=26.3 {
 	@Override
 	public void extractBackground(final net.minecraft.client.gui.GuiGraphicsExtractor gfx, final int mouseX, final int mouseY, final float delta) {
 		if (parent instanceof VermeilTitleScreen title) {

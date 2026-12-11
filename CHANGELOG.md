@@ -1,3 +1,14 @@
+## 0.3.1
+
+### Added
+- **Minecraft `26.4` Support (Fabric, Quilt & NeoForge)**: Added full `26.4` support (updated Stonecraft `1.15.10`, Stonecutter `0.10.1`, Gradle `9.9.4`, `GuiPipeline.TEXTURED`, `TextureResources` / `ExternalTextureProvider`, `RenderPassLayouts.COLOR_DEPTH`, and single-arg `extract*` GUI/HUD signatures).
+
+### Changed
+- **Supported Version Matrix**: Dropped legacy `26.1` (`26.1`–`26.1.2`) and `26.2` targets. Active supported versions are now **`1.8.9`** (Forge), **`1.21.11`**, **`26.3`**, and **`26.4`** (Fabric, Quilt, NeoForge).
+
+### Fixed
+- **Minecraft 1.21.11 Startup Crash (`Missing elements in vertex: Normal`)**: Fixed a crash when opening the Title Screen on Minecraft `1.21.11` (NeoForge, Fabric, and Quilt) caused by `DioramaMesh` omitting the `Normal` vertex attribute required by `1.21.11`'s `DefaultVertexFormat.BLOCK` layout.
+
 ## 0.3.0
 
 Major companion mod revamp bringing real-time 3D Title Screen dioramas, Obsidian Studio menus, unified searchable settings, QoL utilities, and an optional minimal HUD across modern Fabric/NeoForge (`1.21.11`, `26.1`–`26.3`) and legacy Forge `1.8.9`.

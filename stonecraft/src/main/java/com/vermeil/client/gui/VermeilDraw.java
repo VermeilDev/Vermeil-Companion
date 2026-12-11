@@ -1,14 +1,27 @@
 package com.vermeil.client.gui;
 
+import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-//? if >=26.1 {
+//? if >=26.4 {
+/*import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
+*///?}
+//? if >=26.1 <=26.3 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.DynamicTexture;
 //?}
 //? if <=1.21.11 {
 /*import net.minecraft.client.gui.GuiGraphics;
-*///?}
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+*///?}
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
 
 /**
  * Thin version-safe drawing facade over {@code GuiGraphicsExtractor} (26.1+) and
@@ -300,7 +313,46 @@ public final class VermeilDraw {
 		final int texH,
 		final int tint
 	) {
+		//? if >=26.4 {
+		/*gfx.blit(GuiPipeline.TEXTURED, texture, x, y, 0.0F, 0.0F, w, h, texW, texH, texW, texH, tint);
+		*///?}
+		//? if <=26.3 {
 		gfx.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0.0F, 0.0F, w, h, texW, texH, texW, texH, tint);
+		//?}
+	}
+
+	/** Version-safe static NativeImage registration into Minecraft's TextureManager (takes ownership of {@code image}). */
+	public static void registerDynamicTexture(
+		final Minecraft mc,
+		final Identifier id,
+		final String label,
+		final NativeImage image
+	) {
+		if (mc == null || image == null) {
+			return;
+		}
+		//? if >=26.4 {
+		/*try (image) {
+			final TextureResources res = TextureResources.from2dImage(() -> label, image);
+			mc.getTextureManager().registerProvider(id, new ExternalTextureProvider(res));
+		}
+		*///?}
+		//? if <=26.3 {
+		mc.getTextureManager().register(id, new DynamicTexture(() -> label, image));
+		//?}
+	}
+
+	/** Version-safe UI button click sound across 1.21.11–26.4+. */
+	public static void playClickSound(final Minecraft mc) {
+		if (mc == null) {
+			return;
+		}
+		//? if >=26.4 {
+		/*mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
+		*///?}
+		//? if <=26.3 {
+		mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+		//?}
 	}
 
 	/** Stretch-blit a full texture (0..1 UV) into a target screen rectangle. */

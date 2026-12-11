@@ -176,9 +176,7 @@ public class VermeilTitleScreen extends Screen {
 	}
 
 	private void clickSound() {
-		if (this.minecraft != null) {
-			this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-		}
+		VermeilDraw.playClickSound(this.minecraft);
 	}
 
 	public void openDrawer() {
@@ -285,7 +283,10 @@ public class VermeilTitleScreen extends Screen {
 			d.fillGradient(0, this.height - vigH, this.width, this.height, 0x00070912, 0x86070912);
 			d.fillGradient(0, 0, this.width, 46, 0x52070912, 0x00070912);
 		} else {
-			//? if >=26.1 {
+			//? if >=26.4 {
+			/*this.extractPanorama(d.raw());
+			*///?}
+			//? if >=26.1 <=26.3 {
 			this.extractPanorama(d.raw(), delta);
 			//?}
 			//? if <=1.21.11 {
@@ -379,7 +380,18 @@ public class VermeilTitleScreen extends Screen {
 		VermeilScreens.openVanilla(this.minecraft, new TitleScreen(false));
 	}
 
-	//? if >=26.1 {
+	//? if >=26.4 {
+	/*@Override
+	public void extractBackground(final net.minecraft.client.gui.GuiGraphicsExtractor gfx) {
+	}
+
+	@Override
+	public void extractRenderState(final net.minecraft.client.gui.GuiGraphicsExtractor gfx) {
+		renderLiveBackdrop(new VermeilDraw(gfx, this.font), gfx.mouseX(), gfx.mouseY(), gfx.partialTicks(), true);
+		super.extractRenderState(gfx);
+	}
+	*///?}
+	//? if >=26.1 <=26.3 {
 	@Override
 	public void extractBackground(final net.minecraft.client.gui.GuiGraphicsExtractor gfx, final int mouseX, final int mouseY, final float delta) {
 	}

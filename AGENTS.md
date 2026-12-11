@@ -43,7 +43,7 @@ Lazy means efficient, not careless. The best code is the code never written.
 Vermeil-Companion/
 ├── stonecraft/              # Modern multi-loader (Fabric & NeoForge) via Stonecraft & Stonecutter
 │   ├── src/                 # Shared Java source (preprocessed by Stonecutter)
-│   ├── versions/            # Per-version dependency manifests (1.21.11, 26.1, 26.2, 26.3)
+│   ├── versions/            # Per-version dependency manifests (1.21.11, 26.3, 26.4)
 │   ├── build.gradle.kts     # Stonecraft central build script
 │   └── settings.gradle.kts
 ├── forge/1.8.9/             # Legacy PvP coremod (Java 8, ForgeGradle 2, ASM transformer)
@@ -60,7 +60,7 @@ Vermeil-Companion/
 
 1. **Modern Multi-Loader (`stonecraft/`)**:
    - Powered by **Stonecraft** and **Stonecutter**.
-   - Unifies modern Minecraft releases across **Fabric** and **NeoForge** (1.21.11, 26.1, 26.2, 26.3) with a single shared Java codebase and conditional preprocessor comments (`//? if fabric`, `//? if neoforge`).
+   - Unifies modern Minecraft releases across **Fabric** and **NeoForge** (1.21.11, 26.3, 26.4) with a single shared Java codebase and conditional preprocessor comments (`//? if fabric`, `//? if neoforge`).
    - Matrix builds are compiled with a single command: `.\stonecraft\gradlew.bat -p stonecraft chiseledBuildAndCollect`.
    - **Always use the `stonecraft` skill** when working on files under `stonecraft/`.
 
@@ -72,7 +72,7 @@ Vermeil-Companion/
 
 | Project | Minecraft Range | Loader | Java Toolchain | Hook Mechanism |
 | :--- | :--- | :--- | :--- | :--- |
-| `stonecraft/` | 1.21.11, 26.1, 26.2, 26.3 | Fabric & NeoForge | JDK 25 (Temurin) | `AvatarRenderer.extractRenderState` / DynamicTexture |
+| `stonecraft/` | 1.21.11, 26.3, 26.4 | Fabric & NeoForge | JDK 25 (Temurin) | `AvatarRenderer.extractRenderState` / DynamicTexture |
 | `forge/1.8.9/` | 1.8.9 | Forge | JDK 8 | ASM coremod redirect of `getLocationCape` |
 
 ---

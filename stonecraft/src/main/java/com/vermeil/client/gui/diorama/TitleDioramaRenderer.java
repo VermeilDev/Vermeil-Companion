@@ -13,6 +13,7 @@ import com.mojang.renderpearl.api.commands.RenderPass;
 //?}
 import com.vermeil.VermeilMod;
 import com.vermeil.client.cape.VermeilCape;
+import com.vermeil.client.gui.VermeilDraw;
 import java.io.InputStream;
 import java.util.Optional;
 //? if >=26.3 {
@@ -29,6 +30,9 @@ import net.minecraft.client.renderer.ProjectionMatrixBuffer;
 /*import net.minecraft.client.renderer.CachedPerspectiveProjectionMatrixBuffer;
 *///?}
 import net.minecraft.client.renderer.SubmitNodeStorage;
+//? if >=26.4 {
+/*import net.minecraft.client.renderer.RenderPassLayouts;
+*///?}
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -38,7 +42,6 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 //? if <=1.21.11 {
 /*import net.minecraft.client.renderer.state.CameraRenderState;
 *///?}
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.data.AtlasIds;
@@ -208,9 +211,11 @@ public final class TitleDioramaRenderer {
 				}
 			}
 		}
+		//? if <=26.3 {
 		if (mc.getTextureManager() != null) {
 			mc.getTextureManager().tick();
 		}
+		//?}
 	}
 
 	private static void ensureSodiumSpriteUtil() {
@@ -414,7 +419,27 @@ public final class TitleDioramaRenderer {
 				submitLivePlayer(mc, scene, worldPose, camOrientation, timeSec, submit);
 			}
 
-			//? if >=26.3 {
+			//? if >=26.4 {
+			/*final float clearR = ((scene.skyZenithRgb >> 16) & 0xFF) / 255.0F;
+			final float clearG = ((scene.skyZenithRgb >> 8) & 0xFF) / 255.0F;
+			final float clearB = (scene.skyZenithRgb & 0xFF) / 255.0F;
+			try (FeatureRenderDispatcher.PreparedFrame frame = dispatcher.prepareFrame(submit);
+				RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+					() -> "Vermeil 3D Diorama",
+					RenderPassLayouts.COLOR_DEPTH,
+					target.getColorTextureView(),
+					Optional.of(new Vector4f(clearR, clearG, clearB, 1.0F)),
+					target.getDepthTextureView(),
+					OptionalDouble.of(0.0)
+				)) {
+				RenderSystem.bindDefaultUniforms(pass);
+				FeatureRenderDispatcher.renderAllFeatures(pass, frame);
+			}
+			if (target.getDepthTexture() != null) {
+				RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(target.getDepthTexture(), 0.0);
+			}
+			*///?}
+			//? if =26.3 {
 			final float clearR = ((scene.skyZenithRgb >> 16) & 0xFF) / 255.0F;
 			final float clearG = ((scene.skyZenithRgb >> 8) & 0xFF) / 255.0F;
 			final float clearB = (scene.skyZenithRgb & 0xFF) / 255.0F;
@@ -574,7 +599,7 @@ public final class TitleDioramaRenderer {
 					}
 				}
 			}
-			mc.getTextureManager().register(targetId, new DynamicTexture(() -> targetId.toString(), img));
+			VermeilDraw.registerDynamicTexture(mc, targetId, targetId.toString(), img);
 			return true;
 		} catch (Exception e) {
 			VermeilMod.LOGGER.warn("Could not prepare alpha celestial texture {}", sourceId, e);
