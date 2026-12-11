@@ -39,7 +39,7 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x stonecraft/gradlew forge/1.8.9/gradlew
-          # Modern multi-loader (Fabric & NeoForge for 1.21.11, 26.1, 26.2, 26.3)
+          # Modern multi-loader (Fabric & NeoForge for 1.21.11, 26.3, 26.4)
           sed -i '/^org\.gradle\.java\.home=/d' stonecraft/gradle.properties
           (cd stonecraft && JAVA_HOME="$JAVA_HOME_25_X64" ./gradlew chiseledBuildAndCollect --console=plain)
           # Legacy Forge 1.8.9: classic ForgeGradle 2 on Gradle 3.1 + JDK 8. --no-daemon

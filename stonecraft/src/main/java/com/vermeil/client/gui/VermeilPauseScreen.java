@@ -122,9 +122,7 @@ public class VermeilPauseScreen extends Screen {
 	}
 
 	private void clickSound() {
-		if (this.minecraft != null) {
-			this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-		}
+		VermeilDraw.playClickSound(this.minecraft);
 	}
 
 	private void resumeGame() {
@@ -233,7 +231,19 @@ public class VermeilPauseScreen extends Screen {
 		d.text(footer, railX, this.height - 22, 0x99CDD4E6, true);
 	}
 
-	//? if >=26.1 {
+	//? if >=26.4 {
+	/*@Override
+	public void extractBackground(final net.minecraft.client.gui.GuiGraphicsExtractor gfx) {
+		// Never apply vanilla full-screen heavy blur!
+	}
+
+	@Override
+	public void extractRenderState(final net.minecraft.client.gui.GuiGraphicsExtractor gfx) {
+		renderPause(new VermeilDraw(gfx, this.font), gfx.mouseX(), gfx.mouseY());
+		super.extractRenderState(gfx);
+	}
+	*///?}
+	//? if >=26.1 <=26.3 {
 	@Override
 	public void extractBackground(final net.minecraft.client.gui.GuiGraphicsExtractor gfx, final int mouseX, final int mouseY, final float delta) {
 		// Never apply vanilla full-screen heavy blur!

@@ -26,7 +26,7 @@ The **Vermeil Companion Mod** is a lightweight, zero-overhead client mod that co
 * 🎴 **Custom Cape Rendering:** Renders custom static and animated player capes designed in the launcher's 3D Character Studio with full cloth-physics mod compatibility.
 * 🔭 **Lightweight QoL & Minimal HUD:** Smooth camera zoom (`Hold C`), Fullbright, Low Fire overlay reduction, Dynamic FOV control across all versions, and an optional compact HUD pill.
 * 🎨 **Live Launcher Sync:** Automatically syncs accent themes, capes, and runtime settings via `-Dvermeil.dataDir`.
-* 🌐 **Multi-Loader Support:** First-class support for modern Fabric, NeoForge (`1.21.11`, `26.1`–`26.3`), and legacy `1.8.9` Forge.
+* 🌐 **Multi-Loader Support:** First-class support for modern Fabric, Quilt, NeoForge (`1.21.11`, `26.3`, `26.4`), and legacy `1.8.9` Forge.
 
 ---
 
@@ -34,7 +34,7 @@ The **Vermeil Companion Mod** is a lightweight, zero-overhead client mod that co
 
 | Project | Minecraft Versions | Loaders | JDK | Hook Mechanism |
 | :--- | :--- | :--- | :---: | :--- |
-| **`stonecraft/`** | 26.1, 26.2, 26.3, 1.21.11 | **Fabric**, **NeoForge** | 25 | Render-state injection (`AvatarRenderer.extractRenderState`) |
+| **`stonecraft/`** | 26.4, 26.3, 1.21.11 | **Fabric**, **NeoForge** | 25 | Render-state injection (`AvatarRenderer.extractRenderState`) |
 | **`forge/1.8.9/`** | 1.8.9 | **Forge** | 8 | ASM Coremod redirect (`AbstractClientPlayer.getLocationCape`) |
 
 ---

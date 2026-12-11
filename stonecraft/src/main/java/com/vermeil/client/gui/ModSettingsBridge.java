@@ -21,8 +21,6 @@ import net.fabricmc.loader.api.metadata.ModMetadata;
 //?}
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -232,9 +230,7 @@ public final class ModSettingsBridge {
 			final NativeImage img = NativeImage.read(in);
 			final String safe = sanitizeId(modId);
 			final Identifier texId = Identifier.fromNamespaceAndPath("vermeil", "mod_icon/" + safe);
-			final DynamicTexture dyn = new DynamicTexture(() -> "vermeil_mod_icon_" + safe, img);
-			final TextureManager tm = mc.getTextureManager();
-			tm.register(texId, dyn);
+			VermeilDraw.registerDynamicTexture(mc, texId, "vermeil_mod_icon_" + safe, img);
 			CACHED_ICONS.put(modId, texId);
 			return texId;
 		} catch (Exception e) {

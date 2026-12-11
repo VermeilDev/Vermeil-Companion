@@ -225,7 +225,8 @@ public final class DioramaMesh {
 				vc.addVertex(pose, vx, vy, vz)
 					.setColor(r, g, b, a)
 					.setUv(u[i], v[i])
-					.setLight(FULL_BRIGHT);
+					.setLight(FULL_BRIGHT)
+					.setNormal(0.0F, 1.0F, 0.0F);
 			}
 		}
 	}

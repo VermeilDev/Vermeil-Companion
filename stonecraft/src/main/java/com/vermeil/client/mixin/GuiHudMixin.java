@@ -24,7 +24,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Draws the optional minimal Vermeil corner telemetry pill on the in-game HUD.
  */
-//? if >=26.2 {
+//? if >=26.4 {
+/*@Mixin(Hud.class)
+public class GuiHudMixin {
+	@Inject(method = "extractRenderState", at = @At("TAIL"))
+	private void vermeil$renderHud(final GuiGraphicsExtractor gfx, final CallbackInfo ci) {
+		Minecraft mc = Minecraft.getInstance();
+		VermeilHudOverlay.render(new VermeilDraw(gfx, mc.font), mc);
+	}
+}
+*///?}
+//? if >=26.2 <=26.3 {
 @Mixin(Hud.class)
 public class GuiHudMixin {
 	@Inject(method = "extractRenderState", at = @At("TAIL"))

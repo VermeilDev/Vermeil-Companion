@@ -5,18 +5,22 @@ import com.vermeil.VermeilMod;
 import java.io.IOException;
 import java.io.InputStream;
 import net.minecraft.client.Minecraft;
-//? if >=26.1 {
+//? if >=26.4 {
+/*import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+*///?}
+//? if >=26.1 <=26.3 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 //?}
 //? if <=1.21.11 {
 /*import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
 *///?}
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -51,7 +55,17 @@ public class VermeilLogoButton extends AbstractButton {
 		this.defaultButtonNarrationText(output);
 	}
 
-	//? if >=26.1 {
+	//? if >=26.4 {
+	/*@Override
+	protected void extractContents(final GuiGraphicsExtractor gfx) {
+		this.extractDefaultSprite(gfx);
+		ensureLogoRegistered();
+		final int ix = this.getX() + (this.getWidth() - ICON) / 2;
+		final int iy = this.getY() + (this.getHeight() - ICON) / 2;
+		gfx.blit(GuiPipeline.TEXTURED, LOGO_ID, ix, iy, 0.0F, 0.0F, ICON, ICON, TEX, TEX, TEX, TEX, ARGB.white(this.alpha));
+	}
+	*///?}
+	//? if >=26.1 <=26.3 {
 	@Override
 	protected void extractContents(final GuiGraphicsExtractor gfx, final int mouseX, final int mouseY, final float delta) {
 		this.extractDefaultSprite(gfx);
@@ -83,7 +97,7 @@ public class VermeilLogoButton extends AbstractButton {
 				return;
 			}
 			final NativeImage image = NativeImage.read(in);
-			Minecraft.getInstance().getTextureManager().register(LOGO_ID, new DynamicTexture(() -> "Vermeil menu logo", image));
+			VermeilDraw.registerDynamicTexture(Minecraft.getInstance(), LOGO_ID, "Vermeil menu logo", image);
 		} catch (IOException e) {
 			VermeilMod.LOGGER.error("Failed to load Vermeil logo texture.", e);
 		}

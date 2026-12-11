@@ -19,6 +19,9 @@ import net.fabricmc.loader.api.FabricLoader;
 /*import net.neoforged.fml.loading.FMLPaths;
 *///?}
 import net.minecraft.client.Minecraft;
+//? if >=26.4 {
+/*import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+*///?}
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
@@ -43,6 +46,9 @@ public final class VermeilCape {
 
 	private static boolean active;
 	private static boolean capeDisabled;
+	//? if >=26.4 {
+	/*private static VermeilCapeTexture activeTexture;
+	*///?}
 	private static String lastSignature = "";
 	private static int tickCounter;
 	private static int capeVersion;
@@ -109,6 +115,11 @@ public final class VermeilCape {
 	}
 
 	public static void tickReload(final Minecraft minecraft) {
+		//? if >=26.4 {
+		/*if (activeTexture != null) {
+			activeTexture.tick();
+		}
+		*///?}
 		if (minecraft.player == null) {
 			return;
 		}
@@ -146,7 +157,16 @@ public final class VermeilCape {
 
 		try (InputStream in = Files.newInputStream(capeFile)) {
 			VermeilCapeTexture texture = buildTexture(NativeImage.read(in), settings.frameTimeMs());
+			//? if >=26.4 {
+			/*if (activeTexture != null) {
+				activeTexture.close();
+			}
+			activeTexture = texture;
+			minecraft.getTextureManager().registerProvider(CAPE_ID, new ExternalTextureProvider(texture.resources()));
+			*///?}
+			//? if <=26.3 {
 			minecraft.getTextureManager().register(CAPE_ID, texture);
+			//?}
 			active = true;
 			capeVersion++;
 		} catch (IOException e) {
@@ -158,6 +178,12 @@ public final class VermeilCape {
 	private static void deactivate(final Minecraft minecraft, final String reason) {
 		if (active) {
 			minecraft.getTextureManager().release(CAPE_ID);
+			//? if >=26.4 {
+			/*if (activeTexture != null) {
+				activeTexture.close();
+				activeTexture = null;
+			}
+			*///?}
 			active = false;
 			capeVersion++;
 			cachedSkin = null;

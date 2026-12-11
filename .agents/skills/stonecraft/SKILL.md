@@ -15,8 +15,8 @@ The companion mod lives in a **dedicated repository**: [`VermeilDev/Vermeil-Comp
 
 The Vermeil Companion mod uses a dual architecture:
 1. **Modern Multi-Loader (`stonecraft/`)**:
-   - Handled via **Stonecraft 1.13.1** (by Meza) + **Stonecutter 0.9.8** (by Kikugie) + **Architectury Loom**.
-   - Supports modern Minecraft releases across **Fabric** and **NeoForge** (e.g. 26.1, 26.2, 26.3, 1.21.11).
+   - Handled via **Stonecraft 1.15.10** (by Meza) + **Stonecutter 0.10.1** (by Kikugie) + **Architectury Loom**.
+   - Supports modern Minecraft releases across **Fabric** and **NeoForge** (1.21.11, 26.3, 26.4).
    - Shared Java codebase with Stonecutter conditional preprocessing comments (`//? if fabric`, `//? if neoforge`).
    - Single command matrix compilation via `chiseledBuildAndCollect`.
 2. **Legacy PvP Forge 1.8.9 (`forge/1.8.9/`) — STRICTLY ISOLATED**:
@@ -54,9 +54,9 @@ stonecutter {
             for (it in loaders) version("$version-$it", version)
         }
 
-        mc("26.1", "fabric", "neoforge")
-        mc("26.2", "fabric", "neoforge")
+        mc("1.21.11", "fabric", "neoforge")
         mc("26.3", "fabric", "neoforge")
+        mc("26.4", "fabric", "neoforge")
 
         vcsVersion = "26.3-fabric"
     }

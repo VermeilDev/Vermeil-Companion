@@ -225,9 +225,7 @@ public class VermeilWorldSelectScreen extends Screen {
 	}
 
 	private void playClick() {
-		if (this.minecraft != null) {
-			this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-		}
+		VermeilDraw.playClickSound(this.minecraft);
 	}
 
 	private void launchWorld(final LevelSummary sum) {
@@ -622,7 +620,18 @@ public class VermeilWorldSelectScreen extends Screen {
 		d.tactileButton(bx, btnY, subW, 22, "Back", false, inRect(mouseX, mouseY, bx, btnY, subW, 22), true);
 	}
 
-	//? if >=26.1 {
+	//? if >=26.4 {
+	/*@Override
+	public void extractBackground(final net.minecraft.client.gui.GuiGraphicsExtractor gfx) {
+	}
+
+	@Override
+	public void extractRenderState(final net.minecraft.client.gui.GuiGraphicsExtractor gfx) {
+		renderBrowser(new VermeilDraw(gfx, this.font), gfx.mouseX(), gfx.mouseY());
+		super.extractRenderState(gfx);
+	}
+	*///?}
+	//? if >=26.1 <=26.3 {
 	@Override
 	public void extractBackground(final net.minecraft.client.gui.GuiGraphicsExtractor gfx, final int mouseX, final int mouseY, final float delta) {
 	}
