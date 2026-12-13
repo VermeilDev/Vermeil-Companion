@@ -1,3 +1,9 @@
+## 0.3.2
+
+### Fixed
+- **Seamless 3D Diorama Scene Transitions**: Unified the camera framing, player position, campfire, 2-slab bench, and barrel/lantern anchors across all three Title Screen dioramas (**Cherry Shrine / Twilight Shrine**, **Snowy Village**, and **Lush Cave**) on both modern (`1.21.11`, `26.3`, `26.4`) and legacy Forge `1.8.9` builds so switching scenes keeps the foreground camp stage locked in place without camera or prop jumps.
+- **Continuous Campfire Embers & Dynamic Account Pill**: Preserved rising campfire sparks and smoke across scene switches, and adjusted the top-right account pill width dynamically to fit the active username.
+
 ## 0.3.1
 
 ### Added
