@@ -247,18 +247,7 @@ public final class BuiltInDioramas {
 			}
 		}
 
-		s.targetX = s.worldX(cx) + 0.25F;
-		s.targetY = 6.25F;
-		s.targetZ = s.worldZ(campZ) - 1.8F;
-		s.camBaseYawDeg = 0.0F;
-		s.camBasePitchDeg = 7.2F;
-		s.camDistance = 8.4F;
-		s.camFovDeg = 46.0F;
-
-		s.playerX = s.worldX(cx) + 1.72F;
-		s.playerY = 5.0F;
-		s.playerZ = s.worldZ(campZ) + 0.05F;
-		s.playerYawDeg = 20.0F;
+		applyCanonicalStageCamera(s, cx, campZ);
 
 		s.finalizeArchitecture();
 		return s;
@@ -332,10 +321,13 @@ public final class BuiltInDioramas {
 			}
 		}
 
-		// Native 1.8.9 stone fire pit + spruce log seat + spruce fence torch post
+		// Native 1.8.9 stone fire pit + matching 2-slab spruce bench + crate with torch
 		s.setFirePit(cx, 4, campZ);
-		s.set(cx - 2, 5, campZ, spruceLog());
-		s.set(cx - 2, 5, campZ + 1, spruceLog());
+		IBlockState spruceSlab = Blocks.wooden_slab.getDefaultState()
+			.withProperty(net.minecraft.block.BlockWoodSlab.VARIANT, BlockPlanks.EnumType.SPRUCE)
+			.withProperty(BlockSlab.HALF, BlockSlab.EnumBlockHalf.BOTTOM);
+		s.set(cx - 2, 5, campZ, spruceSlab);
+		s.set(cx - 2, 5, campZ + 1, spruceSlab);
 		s.set(cx + 3, 5, campZ - 1, sprucePlanks());
 		s.set(cx + 3, 6, campZ - 1, Blocks.torch);
 
@@ -413,18 +405,7 @@ public final class BuiltInDioramas {
 			}
 		}
 
-		s.targetX = s.worldX(cx) + 0.25F;
-		s.targetY = 6.3F;
-		s.targetZ = s.worldZ(campZ) - 1.8F;
-		s.camBaseYawDeg = 0.0F;
-		s.camBasePitchDeg = 7.4F;
-		s.camDistance = 8.4F;
-		s.camFovDeg = 46.0F;
-
-		s.playerX = s.worldX(cx) + 1.72F;
-		s.playerY = 5.0F;
-		s.playerZ = s.worldZ(campZ) + 0.05F;
-		s.playerYawDeg = 20.0F;
+		applyCanonicalStageCamera(s, cx, campZ);
 
 		s.finalizeArchitecture();
 		return s;
@@ -509,7 +490,11 @@ public final class BuiltInDioramas {
 		}
 
 		s.setFirePit(cx, 4, campZ);
-		s.set(cx - 2, 5, campZ, mossyStoneBrick());
+		IBlockState cobbleSlab = Blocks.stone_slab.getDefaultState()
+			.withProperty(BlockStoneSlab.VARIANT, BlockStoneSlab.EnumType.COBBLESTONE)
+			.withProperty(BlockSlab.HALF, BlockSlab.EnumBlockHalf.BOTTOM);
+		s.set(cx - 2, 5, campZ, cobbleSlab);
+		s.set(cx - 2, 5, campZ + 1, cobbleSlab);
 		s.set(cx + 3, 5, campZ - 1, sprucePlanks());
 		s.set(cx + 3, 6, campZ - 1, Blocks.torch);
 		s.set(cx - 2, 7, 13, Blocks.torch);
@@ -555,21 +540,29 @@ public final class BuiltInDioramas {
 		s.skylightY = 15.0F;
 		s.skylightZ = s.worldZ(18);
 
+		applyCanonicalStageCamera(s, cx, campZ);
+
+		s.finalizeArchitecture();
+		return s;
+	}
+
+	/**
+	 * Locks player, campfire, 2-slab bench, crate/torch, and camera frustum to bit-for-bit
+	 * identical view-space coordinates across all 3 scenes (0.00px foreground drift).
+	 */
+	private static void applyCanonicalStageCamera(final DioramaScene s, final int cx, final int campZ) {
 		s.targetX = s.worldX(cx) + 0.25F;
-		s.targetY = 6.2F;
-		s.targetZ = s.worldZ(campZ) - 1.8F;
+		s.targetY = 6.25F;
+		s.targetZ = s.worldZ(campZ) - 1.80F;
 		s.camBaseYawDeg = 0.0F;
-		s.camBasePitchDeg = 6.5F;
-		s.camDistance = 8.2F;
-		s.camFovDeg = 47.0F;
+		s.camBasePitchDeg = 7.20F;
+		s.camDistance = 8.40F;
+		s.camFovDeg = 46.0F;
 
 		s.playerX = s.worldX(cx) + 1.72F;
 		s.playerY = 5.0F;
 		s.playerZ = s.worldZ(campZ) + 0.05F;
 		s.playerYawDeg = 20.0F;
-
-		s.finalizeArchitecture();
-		return s;
 	}
 
 	private static void placeWoodlandTree(

@@ -148,6 +148,7 @@ public final class TitleDioramaRenderer {
 	private static final float[] PPHASE = new float[PARTICLE_COUNT];
 	private static final boolean[] PEMITTER = new boolean[PARTICLE_COUNT];
 	private static boolean particlesSeededForScene;
+	private static boolean emitterParticlesSeeded;
 
 	static {
 		final Random rng = new Random(0x5645524DL);
@@ -178,6 +179,7 @@ public final class TitleDioramaRenderer {
 		cachedScene = null;
 		cachedMesh = null;
 		particlesSeededForScene = false;
+		emitterParticlesSeeded = false;
 	}
 
 	/**
@@ -190,6 +192,7 @@ public final class TitleDioramaRenderer {
 			cachedScene = null;
 			cachedMesh = null;
 			particlesSeededForScene = false;
+			emitterParticlesSeeded = false;
 		}
 	}
 
@@ -508,6 +511,7 @@ public final class TitleDioramaRenderer {
 		if (sceneId.equals(cachedSceneId) && modelIdentity == cachedModelSetIdentity && cachedMesh != null) {
 			return;
 		}
+		final DioramaScene prevScene = cachedScene;
 		cachedSceneId = sceneId;
 		cachedModelSetIdentity = modelIdentity;
 		particlesSeededForScene = false;
@@ -518,6 +522,21 @@ public final class TitleDioramaRenderer {
 				cachedScene = BuiltInDioramas.buildLushCave();
 			} else {
 				cachedScene = BuiltInDioramas.buildCherryShrine();
+			}
+			// Preserve rising campfire sparks & smoke mid-flight across seamless scene switches!
+			if (emitterParticlesSeeded && prevScene != null && !prevScene.emitters.isEmpty() && !cachedScene.emitters.isEmpty()) {
+				final DioramaScene.Emitter oldEm = prevScene.emitters.get(0);
+				final DioramaScene.Emitter newEm = cachedScene.emitters.get(0);
+				final float dx = newEm.x() - oldEm.x();
+				final float dy = newEm.y() - oldEm.y();
+				final float dz = newEm.z() - oldEm.z();
+				for (int i = 0; i < PARTICLE_COUNT; i++) {
+					if (PEMITTER[i]) {
+						PX[i] += dx;
+						PY[i] += dy;
+						PZ[i] += dz;
+					}
+				}
 			}
 			// Ensure player body faces toward the camera angled slightly toward the campfire
 			cachedScene.playerYawDeg = 20.0F;
@@ -1027,13 +1046,19 @@ public final class TitleDioramaRenderer {
 
 		if (!particlesSeededForScene) {
 			particlesSeededForScene = true;
+			final boolean seedEmittersNow = !emitterParticlesSeeded;
+			if (hasEmitters) {
+				emitterParticlesSeeded = true;
+			}
 			final boolean hasLeafAnchors = !scene.petalAnchors.isEmpty();
 			for (int i = 0; i < PARTICLE_COUNT; i++) {
 				if (PEMITTER[i] && hasEmitters) {
-					final DioramaScene.Emitter em = scene.emitters.get(i % scene.emitters.size());
-					PX[i] = em.x() + (float) Math.sin(i * 7.1F) * 0.22F;
-					PY[i] = em.y() + ((i * 0.37F) % 3.2F);
-					PZ[i] = em.z() + (float) Math.cos(i * 9.3F) * 0.22F;
+					if (seedEmittersNow) {
+						final DioramaScene.Emitter em = scene.emitters.get(i % scene.emitters.size());
+						PX[i] = em.x() + (float) Math.sin(i * 7.1F) * 0.22F;
+						PY[i] = em.y() + ((i * 0.37F) % 3.2F);
+						PZ[i] = em.z() + (float) Math.cos(i * 9.3F) * 0.22F;
+					}
 				} else if (scene.particleMood == DioramaScene.ParticleMood.CHERRY_PETALS && hasLeafAnchors) {
 					final float[] a = scene.petalAnchors.get((i * 17) % scene.petalAnchors.size());
 					final float fallDist = (i * 0.67F) % 4.6F;

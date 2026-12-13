@@ -67,19 +67,7 @@ public final class BuiltInDioramas {
 
 		final int cx = sx / 2; // 38
 		final int campZ = 51;
-
-		s.playerX = s.worldX(cx + 2.05F);
-		s.playerY = 9.0F;
-		s.playerZ = s.worldZ(campZ - 0.6F);
-		s.playerYawDeg = 20.0F;
-
-		s.targetX = s.worldX(cx + 0.3F);
-		s.targetY = 10.65F;
-		s.targetZ = s.worldZ(campZ - 4.0F);
-		s.camDistance = 11.4F;
-		s.camBaseYawDeg = -5.0F;
-		s.camBasePitchDeg = 4.6F;
-		s.camFovDeg = 44.0F;
+		applyCanonicalStageCamera(s, cx, campZ);
 
 		if (DioramaStructureLoader.tryLoadInto(s)) {
 			return s;
@@ -140,7 +128,7 @@ public final class BuiltInDioramas {
 				}
 
 				// Keep immediate camp pad cleanly level at y = 8 for player & campfire
-				if (Math.hypot(dx - 0.6F, z - campZ) < 4.4F) {
+				if (Math.hypot(dx - 0.6F, z - campZ) < 4.5F) {
 					hf = 8.0F;
 				}
 				topY[x][z] = Math.max(3, Math.min(18, Math.round(hf)));
@@ -149,28 +137,9 @@ public final class BuiltInDioramas {
 
 		fillTerrainCrust(s, rng, topY, grass, moss, dirt, stone, cobble, mossyCobble, 5);
 
-		// Foreground Campfire + Low Mossy Stone Seat + Explorer's Barrel & Lantern
-		final int fireX = cx;
-		final int fireZ = campZ;
-		for (int ox = -2; ox <= 2; ox++) {
-			for (int oz = -2; oz <= 2; oz++) {
-				if (ox * ox + oz * oz <= 5 && topY[fireX + ox][fireZ + oz] == 8) {
-					s.set(fireX + ox, 8, fireZ + oz, rng.nextFloat() < 0.55F ? coarseDirt : mossyCobble);
-				}
-			}
-		}
-		s.set(fireX, 8, fireZ, mossyCobble);
-		s.set(fireX, 9, fireZ, Blocks.CAMPFIRE.defaultBlockState()
-			.setValue(CampfireBlock.LIT, true)
-			.setValue(CampfireBlock.FACING, Direction.SOUTH));
-		s.emitters.add(new DioramaScene.Emitter(s.worldX(fireX + 0.5F), 9.55F, s.worldZ(fireZ + 0.5F), false, false));
-
+		// Canonical Foreground Camp Stage (identical coordinates & silhouette across all scenes!)
 		final BlockState mossySeat = Blocks.MOSSY_STONE_BRICK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM);
-		s.set(fireX - 2, 9, fireZ - 1, mossySeat);
-		s.set(fireX - 2, 9, fireZ, mossySeat);
-
-		s.set(cx + 4, 9, campZ - 2, Blocks.BARREL.defaultBlockState());
-		s.set(cx + 4, 10, campZ - 2, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
+		placeCanonicalCampStage(s, rng, cx, campZ, topY, mossySeat, coarseDirt, mossyCobble, 0.55F, false);
 
 		// Framing cherry trees placed wide enough to keep the top-right UI bar floating cleanly over open sky!
 		buildAiryCherryTree(s, rng, cx - 10, topY[cx - 10][campZ - 2], campZ - 2, 7, -1, -1);
@@ -275,19 +244,7 @@ public final class BuiltInDioramas {
 
 		final int cx = sx / 2; // 38
 		final int campZ = 51;
-
-		s.playerX = s.worldX(cx + 2.05F);
-		s.playerY = 9.0F;
-		s.playerZ = s.worldZ(campZ - 0.6F);
-		s.playerYawDeg = 20.0F;
-
-		s.targetX = s.worldX(cx + 0.3F);
-		s.targetY = 10.60F;
-		s.targetZ = s.worldZ(campZ - 4.0F);
-		s.camDistance = 11.4F;
-		s.camBaseYawDeg = -4.0F;
-		s.camBasePitchDeg = 4.6F;
-		s.camFovDeg = 44.0F;
+		applyCanonicalStageCamera(s, cx, campZ);
 
 		if (DioramaStructureLoader.tryLoadInto(s)) {
 			return s;
@@ -341,7 +298,7 @@ public final class BuiltInDioramas {
 					hf += backT * Math.max(0.5F, ridgeShape - valleySaddle);
 				}
 
-				if (Math.hypot(dx - 0.6F, z - campZ) < 4.4F) {
+				if (Math.hypot(dx - 0.6F, z - campZ) < 4.5F) {
 					hf = 8.0F;
 				}
 				topY[x][z] = Math.max(3, Math.min(18, Math.round(hf)));
@@ -360,33 +317,9 @@ public final class BuiltInDioramas {
 			}
 		}
 
-		// Foreground cobbled campfire circle
-		for (int ox = -3; ox <= 4; ox++) {
-			for (int oz = -3; oz <= 3; oz++) {
-				if (ox * ox + oz * oz <= 11) {
-					final int px = cx + ox;
-					final int pz = campZ + oz;
-					if (topY[px][pz] == 8) {
-						s.set(px, 9, pz, Blocks.AIR.defaultBlockState());
-						if (ox * ox + oz * oz <= 6) {
-							s.set(px, 8, pz, rng.nextFloat() < 0.65F ? cobble : Blocks.ANDESITE.defaultBlockState());
-						}
-					}
-				}
-			}
-		}
-
-		s.set(cx, 9, campZ, Blocks.CAMPFIRE.defaultBlockState()
-			.setValue(CampfireBlock.LIT, true)
-			.setValue(CampfireBlock.FACING, Direction.SOUTH));
-		s.emitters.add(new DioramaScene.Emitter(s.worldX(cx + 0.5F), 9.55F, s.worldZ(campZ + 0.5F), false, false));
-
+		// Canonical Foreground Camp Stage (identical coordinates & silhouette across all scenes!)
 		final BlockState spruceSeat = Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM);
-		s.set(cx - 2, 9, campZ - 1, spruceSeat);
-		s.set(cx - 2, 9, campZ, spruceSeat);
-
-		s.set(cx + 4, 9, campZ - 2, Blocks.BARREL.defaultBlockState());
-		s.set(cx + 4, 10, campZ - 2, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
+		placeCanonicalCampStage(s, rng, cx, campZ, topY, spruceSeat, cobble, Blocks.ANDESITE.defaultBlockState(), 0.65F, true);
 
 		// Outer framing pines (right pine placed slightly wider so top-right UI floats over starry sky!)
 		buildSpruceTree(s, cx - 10, topY[cx - 10][campZ - 2] + 1, campZ - 2, 8);
@@ -470,19 +403,7 @@ public final class BuiltInDioramas {
 
 		final int cx = sx / 2; // 34
 		final int campZ = 48;
-
-		s.playerX = s.worldX(cx + 2.05F);
-		s.playerY = 9.0F;
-		s.playerZ = s.worldZ(campZ - 0.6F);
-		s.playerYawDeg = 20.0F;
-
-		s.targetX = s.worldX(cx + 0.1F);
-		s.targetY = 10.55F;
-		s.targetZ = s.worldZ(campZ - 4.0F);
-		s.camDistance = 11.2F;
-		s.camBaseYawDeg = -4.0F;
-		s.camBasePitchDeg = 4.4F;
-		s.camFovDeg = 44.0F;
+		applyCanonicalStageCamera(s, cx, campZ);
 
 		s.beamX = s.worldX(cx - 1.5F);
 		s.beamTopY = 18.5F;
@@ -521,7 +442,7 @@ public final class BuiltInDioramas {
 				if (z < 24) {
 					floorF += (24 - z) * 0.14F;
 				}
-				if (Math.hypot(dx - 0.6F, z - campZ) < 4.3F) {
+				if (Math.hypot(dx - 0.6F, z - campZ) < 4.5F) {
 					floorF = 8.0F;
 				}
 				final int floorH = Math.max(3, Math.min(12, Math.round(floorF)));
@@ -558,25 +479,9 @@ public final class BuiltInDioramas {
 			}
 		}
 
-		// Foreground Mossy Ledge Camp
-		for (int ox = -2; ox <= 2; ox++) {
-			for (int oz = -2; oz <= 2; oz++) {
-				if (ox * ox + oz * oz <= 5) {
-					s.set(cx + ox, 8, campZ + oz, rng.nextFloat() < 0.6F ? mossyCobble : Blocks.COBBLESTONE.defaultBlockState());
-				}
-			}
-		}
-		s.set(cx, 9, campZ, Blocks.CAMPFIRE.defaultBlockState()
-			.setValue(CampfireBlock.LIT, true)
-			.setValue(CampfireBlock.FACING, Direction.SOUTH));
-		s.emitters.add(new DioramaScene.Emitter(s.worldX(cx + 0.5F), 9.55F, s.worldZ(campZ + 0.5F), false, false));
-
+		// Canonical Foreground Camp Stage (identical coordinates & silhouette across all scenes!)
 		final BlockState mossySeat = Blocks.MOSSY_COBBLESTONE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM);
-		s.set(cx - 2, 9, campZ - 1, mossySeat);
-		s.set(cx - 2, 9, campZ, mossySeat);
-
-		s.set(cx + 4, 9, campZ - 2, Blocks.BARREL.defaultBlockState());
-		s.set(cx + 4, 10, campZ - 2, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
+		placeCanonicalCampStage(s, rng, cx, campZ, null, mossySeat, mossyCobble, Blocks.COBBLESTONE.defaultBlockState(), 0.60F, false);
 
 		s.set(cx - 6, 9, campZ - 2, Blocks.FLOWERING_AZALEA.defaultBlockState());
 		s.set(cx + 6, 9, campZ - 3, Blocks.FLOWERING_AZALEA.defaultBlockState());
@@ -627,6 +532,75 @@ public final class BuiltInDioramas {
 	}
 
 	// ═════════════════════════ SHARED ARCHITECTURAL HELPERS ═════════════════════════
+
+	/**
+	 * Locks the player, campfire, seat bench, barrel/lantern, and camera frustum to the exact
+	 * same view-space anchor across every diorama so cycling scenes feels like the biome
+	 * seamlessly transforms around a fixed camp stage (0.00px foreground drift).
+	 */
+	private static void applyCanonicalStageCamera(final DioramaScene s, final int cx, final int campZ) {
+		s.playerX = s.worldX(cx + 2.05F);
+		s.playerY = 9.0F;
+		s.playerZ = s.worldZ(campZ - 0.60F);
+		s.playerYawDeg = 20.0F;
+
+		s.targetX = s.worldX(cx + 0.30F);
+		s.targetY = 10.65F;
+		s.targetZ = s.worldZ(campZ - 4.00F);
+		s.camDistance = 11.40F;
+		s.camBaseYawDeg = -4.60F;
+		s.camBasePitchDeg = 4.60F;
+		s.camFovDeg = 44.0F;
+	}
+
+	/**
+	 * Places the shared foreground campfire clearing, 2-block bottom-slab bench, and barrel + lantern
+	 * at bit-for-bit identical grid offsets across every diorama so only the materials transform.
+	 */
+	private static void placeCanonicalCampStage(
+		final DioramaScene s,
+		final Random rng,
+		final int cx,
+		final int campZ,
+		final int[][] topY,
+		final BlockState seatSlab,
+		final BlockState padPrimary,
+		final BlockState padSecondary,
+		final float primaryChance,
+		final boolean clearSurroundingSnow
+	) {
+		for (int ox = -3; ox <= 4; ox++) {
+			for (int oz = -3; oz <= 3; oz++) {
+				final int distSq = ox * ox + oz * oz;
+				if (distSq > 11) {
+					continue;
+				}
+				final int px = cx + ox;
+				final int pz = campZ + oz;
+				final boolean levelPad = (topY == null) || (topY[px][pz] == 8);
+				if (!levelPad) {
+					continue;
+				}
+				if (clearSurroundingSnow) {
+					s.set(px, 9, pz, Blocks.AIR.defaultBlockState());
+				}
+				if (distSq <= 6) {
+					s.set(px, 8, pz, rng.nextFloat() < primaryChance ? padPrimary : padSecondary);
+				}
+			}
+		}
+		s.set(cx, 8, campZ, padSecondary);
+		s.set(cx, 9, campZ, Blocks.CAMPFIRE.defaultBlockState()
+			.setValue(CampfireBlock.LIT, true)
+			.setValue(CampfireBlock.FACING, Direction.SOUTH));
+		s.emitters.add(new DioramaScene.Emitter(s.worldX(cx + 0.5F), 9.55F, s.worldZ(campZ + 0.5F), false, false));
+
+		s.set(cx - 2, 9, campZ - 1, seatSlab);
+		s.set(cx - 2, 9, campZ, seatSlab);
+
+		s.set(cx + 4, 9, campZ - 2, Blocks.BARREL.defaultBlockState());
+		s.set(cx + 4, 10, campZ - 2, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
+	}
 
 	private static float smoothstep(final float edge0, final float edge1, final float x) {
 		final float t = Math.max(0.0F, Math.min(1.0F, (x - edge0) / (edge1 - edge0)));

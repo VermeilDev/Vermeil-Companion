@@ -332,6 +332,9 @@ public class VermeilTitleScreen extends Screen {
 
 		// Top-right sleek smoked-glass bar: [Lang] [Scene] [Avatar + Username | Settings]
 		if (interactive) {
+			final String userName = currentUserName();
+			accountPillW = Math.max(96, d.textWidth(userName) + 66);
+			accountPillX = this.width - accountPillW - 16;
 			final String sceneName = activeSceneDisplayName();
 			scenePillW = d.textWidth(sceneName) + 20;
 			scenePillX = accountPillX - scenePillW - 6;
