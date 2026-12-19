@@ -1,3 +1,21 @@
+## 0.4.0
+
+### Added
+- **Adaptive Render-Engine Video Host**: Automatically detects Sodium (`0.6`–`0.9+`), Reese's Sodium Options, Embeddium, Iris Shaders, and Forge `1.8.9` OptiFine. When a render engine manages video settings, the **Video** tab displays a clean engine hub alongside only the mods that genuinely register settings pages inside it — clicking any integrated layer jumps straight to that mod's tab in Sodium/RSO (or straight into Iris/OptiFine Shaders).
+- **Direct Video Engine Shortcut**: Optional toggle in **Interface** allowing the **Video** sidebar tab to jump directly into Sodium/Embeddium.
+- **Cross-Loader Mod Config Discovery**: Added native NeoForge `IConfigScreenFactory` discovery and real mod icon loading (`1.21.11`, `26.3`, `26.4`) alongside Fabric ModMenu and Forge `1.8.9` `IModGuiFactory`.
+- **Full Vanilla Settings Coverage**: Added missing vanilla categories and controls across `1.21.11`, `26.3`, `26.4`, and `1.8.9` — including **Chat & Online**, expanded **Accessibility** & Font controls, **Mouse** input options (`Invert X`, `Scroll Sensitivity`, `Discrete Scroll`, `Toggle Attack/Use`, `Sprint Window`, `1.21.11` Raw Input, `26.3+` Quit Shortcuts), dynamic **Audio** channel mixer + Audio Device / Music Frequency / Now Playing Toast, and full **Video** options (`Mipmap Levels`, `Texture Filtering`, `Anisotropic Filtering`, `Biome Blend`, `Entity Distance`, `Chunk Builder`, `Cloud Distance`, `Weather Radius`, `Cutout Leaves`, `Vignette`, `Improved Transparency`, `Menu Blur`, `Attack/Autosave Indicators`, plus `26.3+` Exclusive Fullscreen / Graphics Backend and `26.4+` Improved Fog / Prefer DXGI Present).
+- **Dedicated Language Tab & Right-Click Cycling**: Split Language out of General into its own searchable tab, and added right-click backward stepping on all cycle buttons.
+
+### Changed
+- **Modular Settings Architecture**: Rebuilt `VermeilSettingsScreen` around declarative typed option bindings (`OptionInstance<T>`), extracting `VideoEngineDetector`, `ModConfigRegistry`, `SettingsCatalogBuilder`, `PackManagerController`, and `KeybindSectionRenderer`.
+- **Reordered Sidebar Categories**: Grouped settings cleanly into **VERMEIL** (`Interface`, `QoL`, `HUD`) and **MINECRAFT** (`Video`, `Audio`, `Controls`, `Chat & Online`, `Accessibility`, `Packs`, `Language`, `Mods`), moving vanilla `FOV Effects` and `Damage Tilt` out of Vermeil QoL into Accessibility and keeping `Field of View` accessible under Accessibility whenever Sodium/OptiFine manages Video.
+- **Deferred Reload & Restart Handling**: Properly flushes deferred texture reloads (`Mipmap Levels`, `Texture Filtering`, `Anisotropic Filtering`), renderer updates, audio reloads, and restart-required notices for graphics backend changes.
+
+### Fixed
+- **Stuck `Graphics Quality` ("Custom") Button**: Fixed cycling `Graphics Quality` by routing through `options.graphicsPreset().set(next)` instead of bypassing the `OptionInstance` state, resolving the bug where clicking `Custom` left the label stuck while resetting quality options to `Fast`.
+- **Modern Minecraft (`26.3+`) Click Handling**: Fixed mouse button detection to use symbolic `InputConstants.MOUSE_BUTTON_LEFT` / `MOUSE_BUTTON_RIGHT` cleanly across both GLFW (`1.21.11`) and SDL3 (`26.3+`).
+
 ## 0.3.2
 
 ### Fixed
