@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.audio.SoundCategory;
@@ -25,6 +26,7 @@ import net.minecraft.client.resources.Language;
 import net.minecraft.client.resources.ResourcePackRepository;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EnumPlayerModelParts;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
@@ -37,10 +39,10 @@ import org.lwjgl.input.Mouse;
 
 /**
  * Centered Obsidian Studio Unified Settings Workbench for Minecraft 1.8.9 (Forge):
- * 1-to-1 parity with modern Stonecraft — grouped sidebar ({@code VERMEIL}: Interface, QoL, HUD +
- * {@code MINECRAFT}: Video, Audio, Controls, Packs, General, Mods), 3D scene switcher, inline
- * Resource Packs &amp; Language pickers, Keycap Cluster + Mouse schematic, instant search, and
- * click-and-drag scrollbar over the live 3D diorama.
+ * 1-to-1 structural parity with modern Stonecraft — grouped sidebar ({@code VERMEIL}: Interface,
+ * QoL, HUD + {@code MINECRAFT}: Video, Audio, Controls, Chat &amp; Online, Accessibility, Packs,
+ * Language, Mods), Adaptive OptiFine Render-Engine Host, deferred mipmap/renderer reloads,
+ * right-click backward cycling, and instant search.
  */
 public class VermeilSettingsScreen extends GuiScreen {
 	public static final int CAT_INTERFACE = 0;
@@ -49,19 +51,22 @@ public class VermeilSettingsScreen extends GuiScreen {
 	public static final int CAT_VIDEO = 3;
 	public static final int CAT_AUDIO = 4;
 	public static final int CAT_CONTROLS = 5;
-	public static final int CAT_PACKS = 6;
-	public static final int CAT_GENERAL = 7;
-	public static final int CAT_MODS = 8;
+	public static final int CAT_CHAT_ONLINE = 6;
+	public static final int CAT_ACCESSIBILITY = 7;
+	public static final int CAT_PACKS = 8;
+	public static final int CAT_LANGUAGE = 9;
+	public static final int CAT_MODS = 10;
 
 	private static final String[] CAT_NAMES = {
-		"Interface", "QoL", "HUD", "Video", "Audio", "Controls", "Packs", "General", "Mods"
+		"Interface", "QoL", "HUD",
+		"Video", "Audio", "Controls", "Chat & Online", "Accessibility", "Packs", "Language", "Mods"
 	};
 	private static final String[] SCENE_IDS = {"cherry-grove", "snowy-village", "lush-cave", "panorama"};
 	private static final String[] SCENE_LABELS = {"Twilight Shrine", "Snowy Village", "Lush Cave", "Vanilla"};
 
 	private enum Kind {
-		HEADER, SCENE_PICKER, TOGGLE, SLIDER, CYCLE, KEY_CLUSTER, KEY_FILTER, KEYBIND,
-		PACK_TOOLBAR, PACK_ROW, LANG_ROW, MOD_ROW
+		HEADER, DISCLOSURE, ENGINE_HERO, ACTION_CARD, SCENE_PICKER, TOGGLE, SLIDER, CYCLE,
+		KEY_CLUSTER, KEY_FILTER, KEYBIND, PACK_TOOLBAR, PACK_ROW, LANG_ROW, MOD_ROW
 	}
 
 	private static final class ModEntry {
@@ -81,6 +86,7 @@ public class VermeilSettingsScreen extends GuiScreen {
 		final String title;
 		final String desc;
 		final boolean fullWidth;
+		final boolean collapsedChild;
 		final KeyBinding keyBind;
 		final String keyCategory;
 		final ResourcePackRepository.Entry packEntry;
@@ -90,18 +96,32 @@ public class VermeilSettingsScreen extends GuiScreen {
 		final ModEntry modEntry;
 
 		SettingDef(final String id, final int cat, final Kind kind, final String title, final String desc, final boolean fullWidth) {
-			this(id, cat, kind, title, desc, fullWidth, null, null, null, false, -1, null, null);
+			this(id, cat, kind, title, desc, fullWidth, false, null, null, null, false, -1, null, null);
+		}
+
+		SettingDef(final String id, final int cat, final Kind kind, final String title, final String desc, final boolean fullWidth, final boolean collapsedChild) {
+			this(id, cat, kind, title, desc, fullWidth, collapsedChild, null, null, null, false, -1, null, null);
 		}
 
 		SettingDef(
 			final String id, final int cat, final Kind kind, final String title, final String desc, final boolean fullWidth,
-			final KeyBinding kb, final String kc, final ResourcePackRepository.Entry pe, final boolean pSel, final int pIdx,
-			final Language lang, final ModEntry mod
+			final boolean collapsedChild, final KeyBinding kb, final String kc, final ResourcePackRepository.Entry pe,
+			final boolean pSel, final int pIdx, final Language lang, final ModEntry mod
 		) {
-			this.id = id; this.category = cat; this.kind = kind; this.title = title; this.desc = desc; this.fullWidth = fullWidth;
-			this.keyBind = kb; this.keyCategory = kc;
-			this.packEntry = pe; this.packSelected = pSel; this.packSelIndex = pIdx;
-			this.language = lang; this.modEntry = mod;
+			this.id = id;
+			this.category = cat;
+			this.kind = kind;
+			this.title = title;
+			this.desc = desc;
+			this.fullWidth = fullWidth;
+			this.collapsedChild = collapsedChild;
+			this.keyBind = kb;
+			this.keyCategory = kc;
+			this.packEntry = pe;
+			this.packSelected = pSel;
+			this.packSelIndex = pIdx;
+			this.language = lang;
+			this.modEntry = mod;
 		}
 	}
 
@@ -110,7 +130,11 @@ public class VermeilSettingsScreen extends GuiScreen {
 		final int x, y, w, h;
 
 		LaidOutItem(final SettingDef def, final int x, final int y, final int w, final int h) {
-			this.def = def; this.x = x; this.y = y; this.w = w; this.h = h;
+			this.def = def;
+			this.x = x;
+			this.y = y;
+			this.w = w;
+			this.h = h;
 		}
 	}
 
@@ -124,7 +148,7 @@ public class VermeilSettingsScreen extends GuiScreen {
 	private final List<ModEntry> configurableMods = new ArrayList<ModEntry>();
 
 	private int activeCategory;
-	private final boolean scrollToLanguages;
+	private boolean vanillaVideoExpanded;
 	private String activeKeyCategory = "ALL";
 	private String search = "";
 	private boolean searchFocused;
@@ -133,17 +157,25 @@ public class VermeilSettingsScreen extends GuiScreen {
 	private int draggingSliderX, draggingSliderW;
 	private boolean packsDirty;
 	private boolean optionsDirty;
+	private boolean rendererReloadPending;
+	private boolean resourceReloadPending;
 
 	private double scrollOffset, maxScroll;
 	private boolean draggingScrollbar;
 	private double scrollbarGrabOffset;
 
 	private int winX, winY, winW, winH, sideW;
-	private int headH = 38, footH = 32;
+	private final int headH = 38;
+	private final int footH = 32;
 	private int contentX, contentY, contentW, contentH;
-	private int searchX, searchY, searchW, searchH = 20;
-	private int doneX, doneY, doneW = 74, doneH = 20;
-	private int vanillaX, vanillaY, vanillaW = 104, vanillaH = 20;
+	private int searchX, searchY, searchW;
+	private final int searchH = 20;
+	private int doneX, doneY;
+	private final int doneW = 74;
+	private final int doneH = 20;
+	private int vanillaX, vanillaY;
+	private final int vanillaW = 104;
+	private final int vanillaH = 20;
 
 	public VermeilSettingsScreen(final GuiScreen parent) {
 		this(parent, CAT_INTERFACE, false);
@@ -151,20 +183,19 @@ public class VermeilSettingsScreen extends GuiScreen {
 
 	public VermeilSettingsScreen(final GuiScreen parent, final int initialCategory, final boolean scrollToLanguages) {
 		this.parent = parent;
-		this.activeCategory = initialCategory;
-		this.scrollToLanguages = scrollToLanguages;
+		this.activeCategory = scrollToLanguages ? CAT_LANGUAGE : Math.max(0, Math.min(CAT_NAMES.length - 1, initialCategory));
 	}
 
 	@Override
 	public void initGui() {
 		Keyboard.enableRepeatEvents(true);
-		winW = Math.max(430, Math.min(636, this.width - 32));
-		winH = Math.max(246, Math.min(398, this.height - 28));
+		winW = Math.max(430, Math.min(660, this.width - 32));
+		winH = Math.max(256, Math.min(416, this.height - 26));
 		winX = (this.width - winW) / 2;
 		winY = (this.height - winH) / 2;
-		sideW = Math.max(106, Math.min(126, winW / 4));
+		sideW = Math.max(112, Math.min(132, winW / 4));
 
-		searchW = Math.min(220, winW - sideW - 140);
+		searchW = Math.min(228, winW - sideW - 140);
 		searchX = winX + winW - searchW - 12;
 		searchY = winY + (headH - searchH) / 2;
 
@@ -182,27 +213,32 @@ public class VermeilSettingsScreen extends GuiScreen {
 		discoverConfigurableMods();
 		buildDefinitions();
 		relayoutItems();
-
-		if (scrollToLanguages && activeCategory == CAT_GENERAL) {
-			for (LaidOutItem item : laidOut) {
-				if ("h_lang".equals(item.def.id)) {
-					scrollOffset = Math.max(0.0, Math.min(maxScroll, item.y));
-					break;
-				}
-			}
-		}
 	}
 
 	@Override
 	public void onGuiClosed() {
 		Keyboard.enableRepeatEvents(false);
-		flushVanillaOptionsIfNeeded();
+		flushVanillaOptionsIfNeeded(true);
 	}
 
-	private void flushVanillaOptionsIfNeeded() {
-		if (optionsDirty && this.mc != null && this.mc.gameSettings != null) {
+	private void flushVanillaOptionsIfNeeded(final boolean closing) {
+		if (this.mc == null || this.mc.gameSettings == null) {
+			return;
+		}
+		if (optionsDirty) {
 			this.mc.gameSettings.saveOptions();
 			optionsDirty = false;
+		}
+		if (rendererReloadPending) {
+			rendererReloadPending = false;
+			if (this.mc.renderGlobal != null) {
+				this.mc.renderGlobal.loadRenderers();
+			}
+		}
+		if (closing && resourceReloadPending) {
+			resourceReloadPending = false;
+			this.mc.getTextureMapBlocks().setMipmapLevels(this.mc.gameSettings.mipmapLevels);
+			this.mc.refreshResources();
 		}
 	}
 
@@ -215,7 +251,7 @@ public class VermeilSettingsScreen extends GuiScreen {
 			repo.updateRepositoryEntriesAll();
 		}
 		List<ResourcePackRepository.Entry> enabled = new ArrayList<ResourcePackRepository.Entry>(repo.getRepositoryEntries());
-		Collections.reverse(enabled); // Top of list = highest priority
+		Collections.reverse(enabled);
 		selectedPacks.addAll(enabled);
 		for (ResourcePackRepository.Entry e : repo.getRepositoryEntriesAll()) {
 			if (!selectedPacks.contains(e)) {
@@ -272,9 +308,8 @@ public class VermeilSettingsScreen extends GuiScreen {
 		allDefs.add(new SettingDef("ui_player", CAT_INTERFACE, Kind.TOGGLE, "Show 3D Player", "Stand your character beside the campfire", false));
 		allDefs.add(new SettingDef("ui_embers", CAT_INTERFACE, Kind.TOGGLE, "Particles & Sway", "Wavy foliage, petals, snow, spores & smoke", false));
 
-		// ── VERMEIL: QoL ──
-		allDefs.add(new SettingDef("h_qol", CAT_QOL, Kind.HEADER, "QUALITY OF LIFE", "", true));
-		allDefs.add(new SettingDef("qol_fov_effects", CAT_QOL, Kind.SLIDER, "FOV Effects Scale", "Sprint, Speed & bow-draw FOV intensity", true));
+		// ── VERMEIL: QoL (pure Vermeil features — FOV Effects moved cleanly to Accessibility) ──
+		allDefs.add(new SettingDef("h_qol", CAT_QOL, Kind.HEADER, "OPTICS & VISIBILITY", "", true));
 		allDefs.add(new SettingDef("qol_zoom", CAT_QOL, Kind.TOGGLE, "Smooth Zoom (Hold C)", "Cinematic zoom with scroll-wheel adjustment", false));
 		allDefs.add(new SettingDef("qol_zoom_fov", CAT_QOL, Kind.SLIDER, "Zoom Magnification", "Default FOV while holding C", false));
 		allDefs.add(new SettingDef("qol_fullbright", CAT_QOL, Kind.TOGGLE, "Fullbright", "Clear cave & night visibility", false));
@@ -289,20 +324,22 @@ public class VermeilSettingsScreen extends GuiScreen {
 		allDefs.add(new SettingDef("hud_biome", CAT_HUD, Kind.TOGGLE, "Show Biome", "Current world biome name", false));
 		allDefs.add(new SettingDef("hud_time", CAT_HUD, Kind.TOGGLE, "Show World Time", "In-game 24-hour clock", false));
 
-		// ── MINECRAFT: Video ──
-		allDefs.add(new SettingDef("h_vid", CAT_VIDEO, Kind.HEADER, "DISPLAY & GRAPHICS", "", true));
-		allDefs.add(new SettingDef("mc_fov", CAT_VIDEO, Kind.SLIDER, "Field of View", "Base camera FOV (30 - 110)", false));
-		allDefs.add(new SettingDef("mc_render_dist", CAT_VIDEO, Kind.SLIDER, "Render Distance", "Loaded chunk radius", false));
-		allDefs.add(new SettingDef("mc_max_fps", CAT_VIDEO, Kind.SLIDER, "Max Framerate", "FPS cap or Unlimited", false));
-		allDefs.add(new SettingDef("mc_gamma", CAT_VIDEO, Kind.SLIDER, "Brightness", "Vanilla gamma level", false));
-		allDefs.add(new SettingDef("mc_gui_scale", CAT_VIDEO, Kind.CYCLE, "GUI Scale", "Interface pixel scaling", false));
-		allDefs.add(new SettingDef("mc_vsync", CAT_VIDEO, Kind.TOGGLE, "VSync", "Sync frame delivery to display refresh", false));
-		allDefs.add(new SettingDef("mc_fullscreen", CAT_VIDEO, Kind.TOGGLE, "Fullscreen", "Toggle fullscreen window mode", false));
-		allDefs.add(new SettingDef("mc_ao", CAT_VIDEO, Kind.CYCLE, "Smooth Lighting", "Block corner ambient occlusion", false));
-		allDefs.add(new SettingDef("mc_clouds", CAT_VIDEO, Kind.CYCLE, "Clouds", "Off, Fast, or Fancy sky clouds", false));
-		allDefs.add(new SettingDef("mc_particles", CAT_VIDEO, Kind.CYCLE, "Particles", "All, Decreased, or Minimal", false));
-		allDefs.add(new SettingDef("mc_bobbing", CAT_VIDEO, Kind.TOGGLE, "View Bobbing", "Walking camera sway", false));
-		allDefs.add(new SettingDef("mc_shadows", CAT_VIDEO, Kind.TOGGLE, "Entity Shadows", "Soft circular ground shadows", false));
+		// ── MINECRAFT: Video (Managed OptiFine Render Engine vs Full Vanilla) ──
+		boolean hasOptiFine = OptiFineBridge.hasOptiFine();
+		if (hasOptiFine) {
+			allDefs.add(new SettingDef("h_vid_eng", CAT_VIDEO, Kind.HEADER, "MANAGED BY OPTIFINE", "", true));
+			allDefs.add(new SettingDef("optifine_hero", CAT_VIDEO, Kind.ENGINE_HERO, "OptiFine Video Settings",
+				OptiFineBridge.getVersion() + " · Video, quality, performance & animation settings are managed by OptiFine", true));
+			if (OptiFineBridge.hasShaders()) {
+				allDefs.add(new SettingDef("h_vid_layers", CAT_VIDEO, Kind.HEADER, "INTEGRATED LAYERS", "", true));
+				allDefs.add(new SettingDef("optifine_shaders", CAT_VIDEO, Kind.ACTION_CARD, "Shader Packs (OptiFine)",
+					"Load, toggle & configure shader packs live", true));
+			}
+		} else {
+			allDefs.add(new SettingDef("h_vid_disp", CAT_VIDEO, Kind.HEADER, "DISPLAY", "", true));
+			addQuickDisplayVideoDefs(false);
+			addFullVanillaVideoDefs(false);
+		}
 
 		// ── MINECRAFT: Audio ──
 		allDefs.add(new SettingDef("h_aud", CAT_AUDIO, Kind.HEADER, "SOUND MIXER", "", true));
@@ -313,17 +350,15 @@ public class VermeilSettingsScreen extends GuiScreen {
 		}
 
 		// ── MINECRAFT: Controls ──
+		allDefs.add(new SettingDef("h_cluster", CAT_CONTROLS, Kind.HEADER, "ACTIVE KEYMAP OVERVIEW", "", true));
+		allDefs.add(new SettingDef("key_cluster", CAT_CONTROLS, Kind.KEY_CLUSTER, "Keymap", "", true));
 		allDefs.add(new SettingDef("h_ctl", CAT_CONTROLS, Kind.HEADER, "MOUSE & INPUT", "", true));
 		allDefs.add(new SettingDef("mc_sens", CAT_CONTROLS, Kind.SLIDER, "Mouse Sensitivity", "Camera look speed", true));
 		allDefs.add(new SettingDef("mc_invert_y", CAT_CONTROLS, Kind.TOGGLE, "Invert Mouse Y", "Flip vertical camera axis", false));
 		allDefs.add(new SettingDef("mc_touch", CAT_CONTROLS, Kind.TOGGLE, "Touchscreen Mode", "Alternate inventory click layout", false));
 
-		allDefs.add(new SettingDef("h_cluster", CAT_CONTROLS, Kind.HEADER, "ACTIVE KEYMAP OVERVIEW", "", true));
-		allDefs.add(new SettingDef("key_cluster", CAT_CONTROLS, Kind.KEY_CLUSTER, "Keymap", "", true));
-
 		allDefs.add(new SettingDef("h_keys", CAT_CONTROLS, Kind.HEADER, "KEYBINDS", "", true));
 		allDefs.add(new SettingDef("key_filter", CAT_CONTROLS, Kind.KEY_FILTER, "Filter", "", true));
-
 		if (this.mc != null && this.mc.gameSettings != null && this.mc.gameSettings.keyBindings != null) {
 			Map<String, List<KeyBinding>> grouped = new LinkedHashMap<String, List<KeyBinding>>();
 			for (KeyBinding kb : this.mc.gameSettings.keyBindings) {
@@ -341,9 +376,37 @@ public class VermeilSettingsScreen extends GuiScreen {
 				for (KeyBinding kb : entry.getValue()) {
 					String label = I18n.format(kb.getKeyDescription());
 					String catLabel = I18n.format(catKey);
-					allDefs.add(new SettingDef("kb_" + kb.getKeyDescription(), CAT_CONTROLS, Kind.KEYBIND, label, catLabel, false, kb, catKey, null, false, -1, null, null));
+					allDefs.add(new SettingDef("kb_" + kb.getKeyDescription(), CAT_CONTROLS, Kind.KEYBIND, label, catLabel, false, false, kb, catKey, null, false, -1, null, null));
 				}
 			}
+		}
+
+		// ── MINECRAFT: Chat & Online ──
+		allDefs.add(new SettingDef("h_chat", CAT_CHAT_ONLINE, Kind.HEADER, "CHAT DISPLAY", "", true));
+		allDefs.add(new SettingDef("chat_vis", CAT_CHAT_ONLINE, Kind.CYCLE, "Chat Visibility", "Shown, Commands Only, or Hidden", false));
+		allDefs.add(new SettingDef("chat_colors", CAT_CHAT_ONLINE, Kind.TOGGLE, "Chat Colors", "Render color codes in messages", false));
+		allDefs.add(new SettingDef("chat_links", CAT_CHAT_ONLINE, Kind.TOGGLE, "Web Links", "Make URLs clickable in chat", false));
+		allDefs.add(new SettingDef("chat_links_prompt", CAT_CHAT_ONLINE, Kind.TOGGLE, "Prompt on Links", "Ask before opening chat URLs", false));
+		allDefs.add(new SettingDef("chat_opacity", CAT_CHAT_ONLINE, Kind.SLIDER, "Chat Opacity", "Opacity of chat messages", false));
+		allDefs.add(new SettingDef("chat_scale", CAT_CHAT_ONLINE, Kind.SLIDER, "Chat Text Size", "Scale of rendered chat text", false));
+		allDefs.add(new SettingDef("chat_width", CAT_CHAT_ONLINE, Kind.SLIDER, "Chat Width", "Horizontal width of chat box", false));
+		allDefs.add(new SettingDef("chat_h_focused", CAT_CHAT_ONLINE, Kind.SLIDER, "Focused Height", "Chat height while typing", false));
+		allDefs.add(new SettingDef("chat_h_unfocused", CAT_CHAT_ONLINE, Kind.SLIDER, "Unfocused Height", "Chat height during gameplay", false));
+		allDefs.add(new SettingDef("h_online", CAT_CHAT_ONLINE, Kind.HEADER, "ONLINE & PRIVACY", "", true));
+		allDefs.add(new SettingDef("online_reduced_debug", CAT_CHAT_ONLINE, Kind.TOGGLE, "Reduced Debug Info", "Hide coordinates & block info in F3", false));
+		allDefs.add(new SettingDef("online_snooper", CAT_CHAT_ONLINE, Kind.TOGGLE, "Snooper Enabled", "Legacy Mojang diagnostic reporting", false));
+
+		// ── MINECRAFT: Accessibility & Skin ──
+		allDefs.add(new SettingDef("h_acc", CAT_ACCESSIBILITY, Kind.HEADER, "MOTION & FONT", "", true));
+		if (hasOptiFine) {
+			allDefs.add(new SettingDef("mc_fov", CAT_ACCESSIBILITY, Kind.SLIDER, "Field of View", "Base camera FOV (30 - 110)", false));
+		}
+		allDefs.add(new SettingDef("qol_fov_effects", CAT_ACCESSIBILITY, Kind.SLIDER, "FOV Effects Scale", "Sprint, Speed & bow-draw FOV intensity", false));
+		allDefs.add(new SettingDef("acc_unicode", CAT_ACCESSIBILITY, Kind.TOGGLE, "Force Unicode Font", "Use uniform thin Unicode bitmap glyphs", false));
+		allDefs.add(new SettingDef("h_skin", CAT_ACCESSIBILITY, Kind.HEADER, "SKIN CUSTOMIZATION", "", true));
+		for (EnumPlayerModelParts part : EnumPlayerModelParts.values()) {
+			String name = part.func_179326_d() != null ? part.func_179326_d().getFormattedText() : capitalize(part.getPartName());
+			allDefs.add(new SettingDef("skin_" + part.name(), CAT_ACCESSIBILITY, Kind.TOGGLE, name, "Toggle skin layer visibility", false));
 		}
 
 		// ── MINECRAFT: Packs ──
@@ -354,28 +417,23 @@ public class VermeilSettingsScreen extends GuiScreen {
 			for (int i = 0; i < selectedPacks.size(); i++) {
 				ResourcePackRepository.Entry e = selectedPacks.get(i);
 				String desc = EnumChatFormatting.getTextWithoutFormattingCodes(e.getTexturePackDescription());
-				allDefs.add(new SettingDef("pack_sel_" + i, CAT_PACKS, Kind.PACK_ROW, e.getResourcePackName(), desc, true, null, null, e, true, i, null, null));
+				allDefs.add(new SettingDef("pack_sel_" + i, CAT_PACKS, Kind.PACK_ROW, e.getResourcePackName(), desc, true, false, null, null, e, true, i, null, null));
 			}
 		}
 		allDefs.add(new SettingDef("h_packs_avail", CAT_PACKS, Kind.HEADER, "AVAILABLE PACKS", "", true));
 		for (int i = 0; i < availablePacks.size(); i++) {
 			ResourcePackRepository.Entry e = availablePacks.get(i);
 			String desc = EnumChatFormatting.getTextWithoutFormattingCodes(e.getTexturePackDescription());
-			allDefs.add(new SettingDef("pack_av_" + i, CAT_PACKS, Kind.PACK_ROW, e.getResourcePackName(), desc, true, null, null, e, false, i, null, null));
+			allDefs.add(new SettingDef("pack_av_" + i, CAT_PACKS, Kind.PACK_ROW, e.getResourcePackName(), desc, true, false, null, null, e, false, i, null, null));
 		}
 
-		// ── MINECRAFT: General (Skin Layers + Inline Language Picker) ──
-		allDefs.add(new SettingDef("h_skin", CAT_GENERAL, Kind.HEADER, "SKIN LAYERS", "", true));
-		for (EnumPlayerModelParts part : EnumPlayerModelParts.values()) {
-			String name = part.func_179326_d() != null ? part.func_179326_d().getFormattedText() : capitalize(part.getPartName());
-			allDefs.add(new SettingDef("skin_" + part.name(), CAT_GENERAL, Kind.TOGGLE, name, "Toggle skin layer visibility", false));
-		}
-		allDefs.add(new SettingDef("h_lang", CAT_GENERAL, Kind.HEADER, "LANGUAGE (TYPE TO FILTER)", "", true));
+		// ── MINECRAFT: Language (dedicated tab) ──
+		allDefs.add(new SettingDef("h_lang", CAT_LANGUAGE, Kind.HEADER, "DISPLAY LANGUAGE", "", true));
 		if (this.mc != null && this.mc.getLanguageManager() != null) {
 			for (Language lang : this.mc.getLanguageManager().getLanguages()) {
 				allDefs.add(new SettingDef(
-					"lang_" + lang.getLanguageCode(), CAT_GENERAL, Kind.LANG_ROW,
-					lang.toString(), lang.getLanguageCode(), false,
+					"lang_" + lang.getLanguageCode(), CAT_LANGUAGE, Kind.LANG_ROW,
+					lang.toString(), lang.getLanguageCode(), false, false,
 					null, null, null, false, -1, lang, null
 				));
 			}
@@ -383,25 +441,54 @@ public class VermeilSettingsScreen extends GuiScreen {
 
 		// ── MINECRAFT: Mods ──
 		allDefs.add(new SettingDef("h_mods", CAT_MODS, Kind.HEADER, "CONFIGURABLE FORGE MODS", "", true));
+		if (hasOptiFine) {
+			allDefs.add(new SettingDef("optifine_hero", CAT_MODS, Kind.ACTION_CARD, "OptiFine",
+				OptiFineBridge.getVersion() + " · Open OptiFine Video Settings", false));
+		}
 		for (ModEntry m : configurableMods) {
 			allDefs.add(new SettingDef(
 				"mod_" + m.container.getModId(), CAT_MODS, Kind.MOD_ROW,
-				m.container.getName(), "v" + m.container.getDisplayVersion() + " · " + m.container.getModId(), false,
+				m.container.getName(), "v" + m.container.getDisplayVersion() + " · " + m.container.getModId(), false, false,
 				null, null, null, false, -1, null, m
 			));
 		}
 
 		for (int i = 0; i < catCounts.length; i++) catCounts[i] = 0;
 		for (SettingDef d : allDefs) {
-			if (d.kind != Kind.HEADER && d.kind != Kind.KEY_FILTER && d.kind != Kind.KEY_CLUSTER && d.kind != Kind.PACK_TOOLBAR) {
+			if (!d.collapsedChild
+				&& d.kind != Kind.HEADER && d.kind != Kind.DISCLOSURE
+				&& d.kind != Kind.KEY_FILTER && d.kind != Kind.KEY_CLUSTER && d.kind != Kind.PACK_TOOLBAR) {
 				catCounts[d.category]++;
 			}
 		}
 	}
 
+	private void addQuickDisplayVideoDefs(final boolean collapsed) {
+		allDefs.add(new SettingDef("mc_fov", CAT_VIDEO, Kind.SLIDER, "Field of View", "Base camera FOV (30 - 110)", false, collapsed));
+		allDefs.add(new SettingDef("mc_gamma", CAT_VIDEO, Kind.SLIDER, "Brightness", "Vanilla gamma level", false, collapsed));
+		allDefs.add(new SettingDef("mc_gui_scale", CAT_VIDEO, Kind.CYCLE, "GUI Scale", "Interface pixel scaling", false, collapsed));
+		allDefs.add(new SettingDef("mc_fullscreen", CAT_VIDEO, Kind.TOGGLE, "Fullscreen", "Toggle fullscreen window mode", false, collapsed));
+	}
+
+	private void addFullVanillaVideoDefs(final boolean collapsed) {
+		allDefs.add(new SettingDef("mc_render_dist", CAT_VIDEO, Kind.SLIDER, "Render Distance", "Loaded chunk radius", false, collapsed));
+		allDefs.add(new SettingDef("mc_max_fps", CAT_VIDEO, Kind.SLIDER, "Max Framerate", "FPS cap or Unlimited", false, collapsed));
+		allDefs.add(new SettingDef("mc_vsync", CAT_VIDEO, Kind.TOGGLE, "VSync", "Sync frame delivery to display refresh", false, collapsed));
+		allDefs.add(new SettingDef("h_vid_qual", CAT_VIDEO, Kind.HEADER, "QUALITY & WORLD", "", true, collapsed));
+		allDefs.add(new SettingDef("mc_graphics", CAT_VIDEO, Kind.CYCLE, "Graphics Quality", "Fast or Fancy foliage & rendering", false, collapsed));
+		allDefs.add(new SettingDef("mc_ao", CAT_VIDEO, Kind.CYCLE, "Smooth Lighting", "Block corner ambient occlusion", false, collapsed));
+		allDefs.add(new SettingDef("mc_clouds", CAT_VIDEO, Kind.CYCLE, "Clouds", "Off, Fast, or Fancy sky clouds", false, collapsed));
+		allDefs.add(new SettingDef("mc_particles", CAT_VIDEO, Kind.CYCLE, "Particles", "All, Decreased, or Minimal", false, collapsed));
+		allDefs.add(new SettingDef("mc_mipmaps", CAT_VIDEO, Kind.SLIDER, "Mipmap Levels", "Distance texture smoothing (reloads on close)", false, collapsed));
+		allDefs.add(new SettingDef("mc_vbo", CAT_VIDEO, Kind.TOGGLE, "Use VBOs", "GPU vertex buffer chunk rendering", false, collapsed));
+		allDefs.add(new SettingDef("mc_anaglyph", CAT_VIDEO, Kind.TOGGLE, "3D Anaglyph", "Red-cyan stereoscopic 3D mode", false, collapsed));
+		allDefs.add(new SettingDef("mc_bobbing", CAT_VIDEO, Kind.TOGGLE, "View Bobbing", "Walking camera sway", false, collapsed));
+		allDefs.add(new SettingDef("mc_shadows", CAT_VIDEO, Kind.TOGGLE, "Entity Shadows", "Soft circular ground shadows", false, collapsed));
+	}
+
 	private void relayoutItems() {
 		laidOut.clear();
-		String q = search.trim().toLowerCase();
+		String q = search.trim().toLowerCase(Locale.ROOT);
 		boolean searching = !q.isEmpty();
 		int cols = contentW >= 320 ? 2 : 1;
 		int colGap = 8;
@@ -409,18 +496,25 @@ public class VermeilSettingsScreen extends GuiScreen {
 
 		int curY = 0, colIdx = 0, rowMaxH = 0;
 		for (SettingDef d : allDefs) {
-			if (!searching && d.category != activeCategory) continue;
-			if (searching) {
-				if (d.kind == Kind.HEADER || d.kind == Kind.KEY_FILTER || d.kind == Kind.KEY_CLUSTER || d.kind == Kind.PACK_TOOLBAR) continue;
-				String hay = (d.title + " " + d.desc + " " + CAT_NAMES[d.category]).toLowerCase();
+			if (!searching) {
+				if (d.category != activeCategory) continue;
+				if (d.collapsedChild && !vanillaVideoExpanded) continue;
+				if (d.kind == Kind.KEYBIND && !"ALL".equals(activeKeyCategory) && !activeKeyCategory.equals(d.keyCategory)) continue;
+			} else {
+				if (d.kind == Kind.HEADER || d.kind == Kind.DISCLOSURE
+					|| d.kind == Kind.KEY_FILTER || d.kind == Kind.KEY_CLUSTER || d.kind == Kind.PACK_TOOLBAR) {
+					continue;
+				}
+				String hay = (d.title + " " + d.desc + " " + CAT_NAMES[d.category]).toLowerCase(Locale.ROOT);
 				if (!hay.contains(q)) continue;
-			} else if (d.kind == Kind.KEYBIND && !"ALL".equals(activeKeyCategory) && !activeKeyCategory.equals(d.keyCategory)) {
-				continue;
 			}
 
 			int itemH;
 			switch (d.kind) {
 				case HEADER: itemH = 18; break;
+				case DISCLOSURE: itemH = 34; break;
+				case ENGINE_HERO: itemH = 48; break;
+				case ACTION_CARD: itemH = 40; break;
 				case SCENE_PICKER: itemH = 34; break;
 				case KEY_CLUSTER: itemH = 74; break;
 				case KEY_FILTER: itemH = computeKeyFilterHeight(); break;
@@ -495,17 +589,33 @@ public class VermeilSettingsScreen extends GuiScreen {
 			return;
 		}
 		super.mouseClicked(mx, my, button);
+
+		// Right-click steps CYCLE controls backward
+		if (button == 1) {
+			if (inRect(mx, my, contentX - 2, contentY, contentW + 4, contentH)) {
+				for (LaidOutItem item : laidOut) {
+					int ry = contentY + item.y - (int) Math.round(scrollOffset);
+					if (item.def.kind == Kind.CYCLE && inRect(mx, my, item.x, ry, item.w, item.h)) {
+						cycleValue(item.def.id, -1);
+						clickSound();
+						return;
+					}
+				}
+			}
+			return;
+		}
 		if (button != 0) return;
 
 		if (inRect(mx, my, doneX, doneY, doneW, doneH)) {
 			clickSound();
-			flushVanillaOptionsIfNeeded();
+			flushVanillaOptionsIfNeeded(true);
+			if (packsDirty) applyResourcePacks();
 			this.mc.displayGuiScreen(parent);
 			return;
 		}
 		if (inRect(mx, my, vanillaX, vanillaY, vanillaW, vanillaH)) {
 			clickSound();
-			flushVanillaOptionsIfNeeded();
+			flushVanillaOptionsIfNeeded(true);
 			VermeilSettingsHook.openVanilla(this.mc, new GuiOptions(this, this.mc.gameSettings));
 			return;
 		}
@@ -552,6 +662,21 @@ public class VermeilSettingsScreen extends GuiScreen {
 				if (ry + item.h < contentY || ry > contentY + contentH) continue;
 				if (!inRect(mx, my, item.x, ry, item.w, item.h)) continue;
 				switch (item.def.kind) {
+					case ENGINE_HERO:
+					case ACTION_CARD:
+						clickSound();
+						flushVanillaOptionsIfNeeded(false);
+						if ("optifine_shaders".equals(item.def.id)) {
+							OptiFineBridge.openOptiFineShaders(this.mc, this);
+						} else {
+							OptiFineBridge.openOptiFineVideo(this.mc, this);
+						}
+						return;
+					case DISCLOSURE:
+						vanillaVideoExpanded = !vanillaVideoExpanded;
+						relayoutItems();
+						clickSound();
+						return;
 					case SCENE_PICKER:
 						int gap = 6;
 						int tileW = (item.w - gap * (SCENE_IDS.length - 1)) / SCENE_IDS.length;
@@ -566,10 +691,12 @@ public class VermeilSettingsScreen extends GuiScreen {
 						return;
 					case TOGGLE:
 						toggleValue(item.def.id);
+						flushVanillaOptionsIfNeeded(false);
 						clickSound();
 						return;
 					case CYCLE:
-						cycleValue(item.def.id);
+						cycleValue(item.def.id, 1);
+						flushVanillaOptionsIfNeeded(false);
 						clickSound();
 						return;
 					case SLIDER:
@@ -727,7 +854,10 @@ public class VermeilSettingsScreen extends GuiScreen {
 	protected void mouseReleased(final int mx, final int my, final int state) {
 		super.mouseReleased(mx, my, state);
 		draggingScrollbar = false;
-		draggingSlider = null;
+		if (draggingSlider != null) {
+			draggingSlider = null;
+			flushVanillaOptionsIfNeeded(false);
+		}
 	}
 
 	private void updateScrollFromMouse(final int my) {
@@ -754,13 +884,15 @@ public class VermeilSettingsScreen extends GuiScreen {
 				relayoutItems();
 				return;
 			}
-			flushVanillaOptionsIfNeeded();
+			flushVanillaOptionsIfNeeded(true);
+			if (packsDirty) applyResourcePacks();
 			this.mc.displayGuiScreen(parent);
 			return;
 		}
 		if (keyCode == Keyboard.KEY_RSHIFT && !searchFocused) {
 			if (VermeilSettingsHook.tryConsumeRShift()) {
-				flushVanillaOptionsIfNeeded();
+				flushVanillaOptionsIfNeeded(true);
+				if (packsDirty) applyResourcePacks();
 				this.mc.displayGuiScreen(parent);
 			}
 			return;
@@ -801,10 +933,18 @@ public class VermeilSettingsScreen extends GuiScreen {
 		if (gs == null) return false;
 		if ("mc_vsync".equals(id)) return gs.enableVsync;
 		if ("mc_fullscreen".equals(id)) return gs.fullScreen;
+		if ("mc_vbo".equals(id)) return gs.useVbo;
+		if ("mc_anaglyph".equals(id)) return gs.anaglyph;
 		if ("mc_bobbing".equals(id)) return gs.viewBobbing;
 		if ("mc_shadows".equals(id)) return gs.entityShadows;
 		if ("mc_invert_y".equals(id)) return gs.invertMouse;
 		if ("mc_touch".equals(id)) return gs.touchscreen;
+		if ("chat_colors".equals(id)) return gs.chatColours;
+		if ("chat_links".equals(id)) return gs.chatLinks;
+		if ("chat_links_prompt".equals(id)) return gs.chatLinksPrompt;
+		if ("online_reduced_debug".equals(id)) return gs.reducedDebugInfo;
+		if ("online_snooper".equals(id)) return gs.snooperEnabled;
+		if ("acc_unicode".equals(id)) return gs.forceUnicodeFont;
 		if (id.startsWith("skin_")) return gs.getModelParts().contains(EnumPlayerModelParts.valueOf(id.substring(5)));
 		return false;
 	}
@@ -833,10 +973,23 @@ public class VermeilSettingsScreen extends GuiScreen {
 			optionsDirty = true;
 			return;
 		}
+		if ("mc_vbo".equals(id)) { gs.useVbo = next; optionsDirty = true; rendererReloadPending = true; return; }
+		if ("mc_anaglyph".equals(id)) { gs.anaglyph = next; optionsDirty = true; resourceReloadPending = true; return; }
 		if ("mc_bobbing".equals(id)) { gs.viewBobbing = next; optionsDirty = true; return; }
 		if ("mc_shadows".equals(id)) { gs.entityShadows = next; optionsDirty = true; return; }
 		if ("mc_invert_y".equals(id)) { gs.invertMouse = next; optionsDirty = true; return; }
 		if ("mc_touch".equals(id)) { gs.touchscreen = next; optionsDirty = true; return; }
+		if ("chat_colors".equals(id)) { gs.chatColours = next; optionsDirty = true; return; }
+		if ("chat_links".equals(id)) { gs.chatLinks = next; optionsDirty = true; return; }
+		if ("chat_links_prompt".equals(id)) { gs.chatLinksPrompt = next; optionsDirty = true; return; }
+		if ("online_reduced_debug".equals(id)) { gs.reducedDebugInfo = next; optionsDirty = true; return; }
+		if ("online_snooper".equals(id)) { gs.snooperEnabled = next; optionsDirty = true; return; }
+		if ("acc_unicode".equals(id)) {
+			gs.forceUnicodeFont = next;
+			this.mc.fontRendererObj.setUnicodeFlag(this.mc.getLanguageManager().isCurrentLocaleUnicode() || gs.forceUnicodeFont);
+			optionsDirty = true;
+			return;
+		}
 		if (id.startsWith("skin_")) { gs.setModelPartEnabled(EnumPlayerModelParts.valueOf(id.substring(5)), next); optionsDirty = true; }
 	}
 
@@ -844,24 +997,43 @@ public class VermeilSettingsScreen extends GuiScreen {
 		GameSettings gs = this.mc != null ? this.mc.gameSettings : null;
 		if (gs == null) return "-";
 		if ("mc_gui_scale".equals(id)) return (new String[] {"Auto", "Small", "Normal", "Large"})[Math.abs(gs.guiScale) % 4];
+		if ("mc_graphics".equals(id)) return gs.fancyGraphics ? "Fancy" : "Fast";
 		if ("mc_ao".equals(id)) return (new String[] {"Off", "Minimum", "Maximum"})[Math.abs(gs.ambientOcclusion) % 3];
 		if ("mc_clouds".equals(id)) return (new String[] {"Off", "Fast", "Fancy"})[Math.abs(gs.clouds) % 3];
 		if ("mc_particles".equals(id)) return (new String[] {"All", "Decreased", "Minimal"})[Math.abs(gs.particleSetting) % 3];
+		if ("chat_vis".equals(id)) {
+			if (gs.chatVisibility == EntityPlayer.EnumChatVisibility.SYSTEM) return "Commands Only";
+			if (gs.chatVisibility == EntityPlayer.EnumChatVisibility.HIDDEN) return "Hidden";
+			return "Shown";
+		}
 		return "-";
 	}
 
-	private void cycleValue(final String id) {
+	private void cycleValue(final String id, final int delta) {
 		GameSettings gs = this.mc != null ? this.mc.gameSettings : null;
 		if (gs == null) return;
 		if ("mc_gui_scale".equals(id)) {
-			gs.guiScale = (gs.guiScale + 1) % 4;
+			gs.guiScale = ((gs.guiScale + delta) % 4 + 4) % 4;
 			optionsDirty = true;
+			flushVanillaOptionsIfNeeded(false);
 			this.mc.displayGuiScreen(new VermeilSettingsScreen(parent, activeCategory, false));
 			return;
 		}
-		if ("mc_ao".equals(id)) { gs.ambientOcclusion = (gs.ambientOcclusion + 1) % 3; optionsDirty = true; return; }
-		if ("mc_clouds".equals(id)) { gs.clouds = (gs.clouds + 1) % 3; optionsDirty = true; return; }
-		if ("mc_particles".equals(id)) { gs.particleSetting = (gs.particleSetting + 1) % 3; optionsDirty = true; }
+		if ("mc_graphics".equals(id)) {
+			gs.fancyGraphics = !gs.fancyGraphics;
+			optionsDirty = true;
+			rendererReloadPending = true;
+			return;
+		}
+		if ("mc_ao".equals(id)) { gs.ambientOcclusion = ((gs.ambientOcclusion + delta) % 3 + 3) % 3; optionsDirty = true; rendererReloadPending = true; return; }
+		if ("mc_clouds".equals(id)) { gs.clouds = ((gs.clouds + delta) % 3 + 3) % 3; optionsDirty = true; return; }
+		if ("mc_particles".equals(id)) { gs.particleSetting = ((gs.particleSetting + delta) % 3 + 3) % 3; optionsDirty = true; return; }
+		if ("chat_vis".equals(id)) {
+			EntityPlayer.EnumChatVisibility[] vals = EntityPlayer.EnumChatVisibility.values();
+			int cur = gs.chatVisibility != null ? gs.chatVisibility.ordinal() : 0;
+			gs.chatVisibility = vals[((cur + delta) % vals.length + vals.length) % vals.length];
+			optionsDirty = true;
+		}
 	}
 
 	private float getSliderNorm(final String id) {
@@ -873,7 +1045,13 @@ public class VermeilSettingsScreen extends GuiScreen {
 		if ("mc_render_dist".equals(id)) return (gs.renderDistanceChunks - 2.0F) / 30.0F;
 		if ("mc_max_fps".equals(id)) return (gs.limitFramerate - 10.0F) / 250.0F;
 		if ("mc_gamma".equals(id)) return Math.max(0.0F, Math.min(1.0F, gs.gammaSetting));
+		if ("mc_mipmaps".equals(id)) return Math.max(0.0F, Math.min(1.0F, gs.mipmapLevels / 4.0F));
 		if ("mc_sens".equals(id)) return gs.mouseSensitivity;
+		if ("chat_opacity".equals(id)) return gs.chatOpacity;
+		if ("chat_scale".equals(id)) return gs.chatScale;
+		if ("chat_width".equals(id)) return gs.chatWidth;
+		if ("chat_h_focused".equals(id)) return gs.chatHeightFocused;
+		if ("chat_h_unfocused".equals(id)) return gs.chatHeightUnfocused;
 		if (id.startsWith("aud_")) {
 			SoundCategory sc = SoundCategory.getCategory(id.substring(4));
 			return sc != null ? gs.getSoundLevel(sc) : 1.0F;
@@ -888,9 +1066,15 @@ public class VermeilSettingsScreen extends GuiScreen {
 		if (gs == null) return "";
 		if ("mc_fov".equals(id)) return Math.round(gs.fovSetting) + " deg";
 		if ("mc_render_dist".equals(id)) return gs.renderDistanceChunks + " ch";
-		if ("mc_max_fps".equals(id)) return gs.limitFramerate >= 260 ? "Max" : (gs.limitFramerate + " fps");
+		if ("mc_max_fps".equals(id)) return gs.limitFramerate >= 260 ? "Unlimited" : (gs.limitFramerate + " fps");
 		if ("mc_gamma".equals(id)) return Math.round(Math.min(1.0F, gs.gammaSetting) * 100.0F) + "%";
+		if ("mc_mipmaps".equals(id)) return gs.mipmapLevels == 0 ? "Off" : (gs.mipmapLevels + "x");
 		if ("mc_sens".equals(id)) return Math.round(gs.mouseSensitivity * 200.0F) + "%";
+		if ("chat_opacity".equals(id)) return Math.round(gs.chatOpacity * 90.0F + 10.0F) + "%";
+		if ("chat_scale".equals(id)) return Math.round(gs.chatScale * 100.0F) + "%";
+		if ("chat_width".equals(id)) return Math.round(gs.chatWidth * 280.0F + 40.0F) + "px";
+		if ("chat_h_focused".equals(id)) return Math.round(gs.chatHeightFocused * 160.0F + 20.0F) + "px";
+		if ("chat_h_unfocused".equals(id)) return Math.round(gs.chatHeightUnfocused * 160.0F + 20.0F) + "px";
 		if (id.startsWith("aud_")) {
 			SoundCategory sc = SoundCategory.getCategory(id.substring(4));
 			return Math.round((sc != null ? gs.getSoundLevel(sc) : 1.0F) * 100.0F) + "%";
@@ -913,7 +1097,21 @@ public class VermeilSettingsScreen extends GuiScreen {
 			return;
 		}
 		if ("mc_gamma".equals(id)) { gs.gammaSetting = t; optionsDirty = true; return; }
+		if ("mc_mipmaps".equals(id)) {
+			int next = Math.max(0, Math.min(4, Math.round(t * 4.0F)));
+			if (gs.mipmapLevels != next) {
+				gs.mipmapLevels = next;
+				optionsDirty = true;
+				resourceReloadPending = true;
+			}
+			return;
+		}
 		if ("mc_sens".equals(id)) { gs.mouseSensitivity = t; optionsDirty = true; return; }
+		if ("chat_opacity".equals(id)) { gs.chatOpacity = t; optionsDirty = true; return; }
+		if ("chat_scale".equals(id)) { gs.chatScale = t; optionsDirty = true; return; }
+		if ("chat_width".equals(id)) { gs.chatWidth = t; optionsDirty = true; return; }
+		if ("chat_h_focused".equals(id)) { gs.chatHeightFocused = t; optionsDirty = true; return; }
+		if ("chat_h_unfocused".equals(id)) { gs.chatHeightUnfocused = t; optionsDirty = true; return; }
 		if (id.startsWith("aud_")) {
 			SoundCategory sc = SoundCategory.getCategory(id.substring(4));
 			if (sc != null) { gs.setSoundLevel(sc, t); optionsDirty = true; }
@@ -922,7 +1120,7 @@ public class VermeilSettingsScreen extends GuiScreen {
 
 	private int sidebarRowPitch() {
 		int avail = Math.max(120, winH - headH - footH - 34);
-		return Math.max(14, Math.min(20, avail / CAT_NAMES.length));
+		return Math.max(12, Math.min(19, avail / CAT_NAMES.length));
 	}
 
 	private int sidebarCategoryAt(final int my) {
@@ -972,7 +1170,7 @@ public class VermeilSettingsScreen extends GuiScreen {
 		d.fill(searchX, searchY, searchX + searchW, searchY + searchH, VermeilTheme.surfaceSunken());
 		d.outline(searchX, searchY, searchX + searchW, searchY + searchH,
 			(searchFocused || !search.isEmpty()) ? VermeilTheme.accent() : VermeilTheme.border());
-		String shown = (search.isEmpty() && !searchFocused) ? "Search Minecraft & Vermeil..." : search;
+		String shown = (search.isEmpty() && !searchFocused) ? "Search settings, mods, keys, langs..." : search;
 		d.text(d.ellipsize(shown, searchW - 22), searchX + 7, searchY + 6,
 			(search.isEmpty() && !searchFocused) ? VermeilTheme.textFaint() : VermeilTheme.textBright(), false);
 		if (searchFocused && (System.currentTimeMillis() / 500L) % 2L == 0L) {
@@ -985,7 +1183,7 @@ public class VermeilSettingsScreen extends GuiScreen {
 		d.enableScissor(winX + 1, winY + headH + 1, winX + sideW, winY + winH - footH);
 		int pitch = sidebarRowPitch();
 		int sy = winY + headH + 8;
-		d.text("VERMEIL", winX + 12, sy, VermeilTheme.textFaint(), false);
+		d.text("VERMEIL", winX + 12, sy, VermeilTheme.accent(), false);
 		sy += 11;
 		for (int i = 0; i < 3; i++) { drawSidebarRow(d, i, sy, pitch, mouseX, mouseY); sy += pitch; }
 		sy += 4;
@@ -1019,11 +1217,24 @@ public class VermeilSettingsScreen extends GuiScreen {
 		// Footer
 		d.tactileButton(vanillaX, vanillaY, vanillaW, vanillaH, "Vanilla Options", false,
 			inRect(mouseX, mouseY, vanillaX, vanillaY, vanillaW, vanillaH), true);
-		String hint = rebindingKey != null ? "Press any key or Esc to unbind..." : "Type anywhere to search · Changes save automatically";
+		String hint;
+		int hintCol;
+		if (rebindingKey != null) {
+			hint = "Press any key or Esc to unbind...";
+			hintCol = VermeilTheme.accent();
+		} else if (resourceReloadPending) {
+			hint = "Texture changes reload when closing Settings";
+			hintCol = VermeilTheme.accent();
+		} else if (packsDirty) {
+			hint = "Pending pack changes · click Apply or Done";
+			hintCol = VermeilTheme.accent();
+		} else {
+			hint = "Type anywhere to search · Right-click cycles back";
+			hintCol = VermeilTheme.textMuted();
+		}
 		int hintMaxW = doneX - (vanillaX + vanillaW + 20);
 		if (hintMaxW > 60) {
-			d.text(d.ellipsize(hint, hintMaxW), vanillaX + vanillaW + 10, doneY + 6,
-				rebindingKey != null ? VermeilTheme.accent() : VermeilTheme.textMuted(), false);
+			d.text(d.ellipsize(hint, hintMaxW), vanillaX + vanillaW + 10, doneY + 6, hintCol, false);
 		}
 		d.tactileButton(doneX, doneY, doneW, doneH, "Done", true,
 			inRect(mouseX, mouseY, doneX, doneY, doneW, doneH), true);
@@ -1039,9 +1250,10 @@ public class VermeilSettingsScreen extends GuiScreen {
 			d.fill(winX + 4, y, winX + sideW - 4, y + pitch - 1, 0x16FFFFFF);
 		}
 		int ty = y + (pitch - 9) / 2;
-		d.text(CAT_NAMES[idx], winX + 12, ty, active ? VermeilTheme.textBright() : VermeilTheme.textMuted(), active);
 		String cnt = String.valueOf(catCounts[idx]);
-		d.text(cnt, winX + sideW - d.textWidth(cnt) - 10, ty, active ? VermeilTheme.accent() : VermeilTheme.textFaint(), false);
+		int cntW = d.textWidth(cnt);
+		d.text(d.ellipsize(CAT_NAMES[idx], sideW - cntW - 26), winX + 12, ty, active ? VermeilTheme.textBright() : VermeilTheme.textMuted(), active);
+		d.text(cnt, winX + sideW - cntW - 10, ty, active ? VermeilTheme.accent() : VermeilTheme.textFaint(), false);
 	}
 
 	private void drawItem(final VermeilDraw d, final LaidOutItem item, final int ry, final boolean hov, final int mx, final int my) {
@@ -1050,6 +1262,33 @@ public class VermeilSettingsScreen extends GuiScreen {
 			d.text(def.title, item.x, ry + 5, VermeilTheme.textMuted(), false);
 			int lx = item.x + d.textWidth(def.title) + 8;
 			if (lx < item.x + item.w) d.fill(lx, ry + 9, item.x + item.w, ry + 10, VermeilTheme.border());
+			return;
+		}
+		if (def.kind == Kind.DISCLOSURE) {
+			d.fill(item.x, ry, item.x + item.w, ry + item.h, hov ? VermeilTheme.surfaceRaised() : VermeilTheme.surfaceSunken());
+			d.outline(item.x, ry, item.x + item.w, ry + item.h, hov ? VermeilTheme.borderStrong() : VermeilTheme.border());
+			d.text(vanillaVideoExpanded ? "v" : ">", item.x + 9, ry + 12, hov ? VermeilTheme.accent() : VermeilTheme.textMuted(), false);
+			d.text(d.ellipsize(def.title, item.w - 30), item.x + 22, ry + 6, VermeilTheme.text(), false);
+			d.text(d.ellipsize(def.desc, item.w - 30), item.x + 22, ry + 19, VermeilTheme.textFaint(), false);
+			return;
+		}
+		if (def.kind == Kind.ENGINE_HERO) {
+			d.fill(item.x, ry, item.x + item.w, ry + item.h, hov ? VermeilTheme.surfaceRaised() : VermeilTheme.surfacePanel());
+			d.outline(item.x, ry, item.x + item.w, ry + item.h, hov ? VermeilTheme.accent() : VermeilTheme.borderStrong());
+			d.fill(item.x + 1, ry + 1, item.x + 3, ry + item.h - 1, VermeilTheme.accent());
+			int openW = 56;
+			int openX = item.x + item.w - openW - 9;
+			d.tactileButton(openX, ry + 14, openW, 20, "Open >", true, hov, true);
+			d.text(d.ellipsize(def.title, openX - item.x - 18), item.x + 12, ry + 10, VermeilTheme.textBright(), true);
+			d.text(d.ellipsize(def.desc, openX - item.x - 18), item.x + 12, ry + 25, VermeilTheme.textMuted(), false);
+			return;
+		}
+		if (def.kind == Kind.ACTION_CARD) {
+			d.fill(item.x, ry, item.x + item.w, ry + item.h, hov ? VermeilTheme.surfaceRaised() : VermeilTheme.surfacePanel());
+			d.outline(item.x, ry, item.x + item.w, ry + item.h, hov ? VermeilTheme.accent() : VermeilTheme.border());
+			d.text(d.ellipsize(def.title, item.w - 28), item.x + 10, ry + 8, VermeilTheme.textBright(), false);
+			d.text(d.ellipsize(def.desc, item.w - 28), item.x + 10, ry + 22, VermeilTheme.textMuted(), false);
+			d.text(">", item.x + item.w - 14, ry + 15, hov ? VermeilTheme.accent() : VermeilTheme.textMuted(), false);
 			return;
 		}
 		if (def.kind == Kind.SCENE_PICKER) {
@@ -1109,13 +1348,14 @@ public class VermeilSettingsScreen extends GuiScreen {
 			d.slider(item.x + 10, ry + 29, item.w - 20, getSliderNorm(def.id), hov || draggingSlider == def);
 		} else if (def.kind == Kind.CYCLE) {
 			String val = getCycleLabel(def.id);
-			int pillW = Math.max(46, d.textWidth(val) + 12);
+			int pillW = Math.min(Math.max(46, d.textWidth(val) + 12), Math.max(64, item.w / 2));
 			d.text(d.ellipsize(def.title, item.w - pillW - 20), item.x + 9, ry + 8, VermeilTheme.textBright(), false);
 			d.text(d.ellipsize(def.desc, item.w - pillW - 20), item.x + 9, ry + 21, VermeilTheme.textMuted(), false);
 			int px = item.x + item.w - pillW - 8;
 			d.fill(px, ry + 10, px + pillW, ry + 28, VermeilTheme.surfaceSunken());
 			d.outline(px, ry + 10, px + pillW, ry + 28, hov ? VermeilTheme.accent() : VermeilTheme.border());
-			d.text(val, px + (pillW - d.textWidth(val)) / 2, ry + 15, VermeilTheme.textBright(), false);
+			String fitVal = d.ellipsize(val, pillW - 8);
+			d.text(fitVal, px + (pillW - d.textWidth(fitVal)) / 2, ry + 15, VermeilTheme.textBright(), false);
 		} else if (def.kind == Kind.KEYBIND && def.keyBind != null) {
 			KeyBinding kb = def.keyBind;
 			boolean listening = rebindingKey == kb;
@@ -1169,7 +1409,6 @@ public class VermeilSettingsScreen extends GuiScreen {
 		}
 	}
 
-	/** Vermeil's signature Obsidian Keycap Cluster + 3-Button Mouse Schematic. */
 	private void drawKeyClusterOverview(final VermeilDraw d, final int x, final int y, final int w, final int h) {
 		d.fill(x, y, x + w, y + h, VermeilTheme.surfaceSunken());
 		d.outline(x, y, x + w, y + h, VermeilTheme.border());
@@ -1196,7 +1435,6 @@ public class VermeilSettingsScreen extends GuiScreen {
 		drawKeycap(d, kx + 34, ky + 43, 30, 18, kCt, false);
 		drawKeycap(d, kx + 68, ky + 43, 46, 18, kSp, true);
 
-		// 3-Button Mouse Schematic on right side
 		int mx = x + Math.min(w - 76, 152), my = y + 9;
 		d.fill(mx, my, mx + 52, my + 56, VermeilTheme.surfacePanel());
 		d.outline(mx, my, mx + 52, my + 56, VermeilTheme.borderStrong());
@@ -1209,7 +1447,6 @@ public class VermeilSettingsScreen extends GuiScreen {
 		d.text("R", mx + 38, my + 9, VermeilTheme.textBright(), false);
 		d.text("MOUSE", mx + 11, my + 36, VermeilTheme.textMuted(), false);
 
-		// Conflict / Bind summary
 		int lx = mx + 64;
 		if (lx + 60 < x + w) {
 			int conflicts = countTotalConflicts();

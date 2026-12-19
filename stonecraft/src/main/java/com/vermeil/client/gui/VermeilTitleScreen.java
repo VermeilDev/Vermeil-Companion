@@ -233,7 +233,7 @@ public class VermeilTitleScreen extends Screen {
 				clickSound();
 				VermeilScreens.open(
 					this.minecraft,
-					new VermeilSettingsScreen(this, VermeilSettingsScreen.CAT_GENERAL, true)
+					new VermeilSettingsScreen(this, com.vermeil.client.gui.settings.SettingCategory.LANGUAGE)
 				);
 				return true;
 			}

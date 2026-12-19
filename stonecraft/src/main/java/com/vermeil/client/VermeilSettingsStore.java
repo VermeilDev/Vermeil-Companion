@@ -55,6 +55,7 @@ public final class VermeilSettingsStore {
 		String titleScene,
 		boolean menuEmbers,
 		boolean titlePlayer,
+		boolean directVideoEngine,
 		boolean zoomEnabled,
 		int zoomFov,
 		boolean fullbright,
@@ -147,6 +148,7 @@ public final class VermeilSettingsStore {
 			rawScene,
 			readBoolLocked(root, "titleScreen", "embers", true),
 			readBoolLocked(root, "titleScreen", "showPlayer", true),
+			readBoolLocked(root, "interface", "directVideoEngine", false),
 			readBoolLocked(root, "qol", "zoomEnabled", true),
 			(int) clamp(readFloatLocked(root, "qol", "zoomFov", 22.0F), 10.0F, 50.0F),
 			readBoolLocked(root, "qol", "fullbright", false),
@@ -299,6 +301,14 @@ public final class VermeilSettingsStore {
 
 	public static void setTitlePlayerEnabled(final boolean enabled) {
 		setBool("titleScreen", "showPlayer", enabled);
+	}
+
+	public static boolean isDirectVideoEngineEnabled() {
+		return snapshot().directVideoEngine();
+	}
+
+	public static void setDirectVideoEngineEnabled(final boolean enabled) {
+		setBool("interface", "directVideoEngine", enabled);
 	}
 
 	// ───────────────────────── QoL ─────────────────────────

@@ -180,7 +180,7 @@ public class VermeilTitleScreen extends GuiScreen {
 		}
 		if (inRect(mouseX, mouseY, langX, langY, langW, langH)) {
 			clickSound();
-			mc.displayGuiScreen(new VermeilSettingsScreen(this, VermeilSettingsScreen.CAT_GENERAL, true));
+			mc.displayGuiScreen(new VermeilSettingsScreen(this, VermeilSettingsScreen.CAT_LANGUAGE, false));
 			return;
 		}
 		if (inRect(mouseX, mouseY, sceneX, sceneY, sceneW, sceneH)) {
