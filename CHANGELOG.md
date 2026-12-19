@@ -1,3 +1,11 @@
+## 0.4.1
+
+### Added
+- **Dark Boot Splash**: Replaces the bright crimson loading screen with a matte dark boot splash featuring the official white Mojang Studios logo, version/loader subtitle, bordered progress bar, and live resource-loading stage readout across `1.21.11`, `26.3`, and `26.4` (Fabric, Quilt & NeoForge). Toggleable under **Settings → Interface → Dark Boot Splash**.
+
+### Fixed
+- **Clean Frame-0 Maximized Startup**: Applies `-Dvermeil.startMaximized=true` directly at native window creation (SDL3 `SDL_WINDOW_MAXIMIZED` on `26.3`/`26.4` and GLFW `GLFW_MAXIMIZED` on `1.21.11`) and skips the initial windowed shrink during startup, eliminating the mid-splash resize flash and framebuffer distortion when launched maximized.
+
 ## 0.4.0
 
 ### Added
