@@ -91,6 +91,12 @@ public final class SettingsCatalogBuilder {
 			VermeilSettingsStore::setCustomTitleScreenEnabled
 		));
 		nodes.add(new SettingNode.ToggleNode(
+			c, "dark_splash", "Dark Boot Splash", "Obsidian dark loading screen on boot & reload",
+			"splash loading boot intro dark mode mojang", false, OptionFlag.NONE, null,
+			VermeilSettingsStore::isDarkSplashEnabled,
+			VermeilSettingsStore::setDarkSplashEnabled
+		));
+		nodes.add(new SettingNode.ToggleNode(
 			c, "custom_cape", "Custom Cape", "Render active cape from Vermeil Launcher",
 			"cape cosmetic elytra cloak", false, OptionFlag.NONE, null,
 			VermeilSettingsStore::isCapeEnabled,

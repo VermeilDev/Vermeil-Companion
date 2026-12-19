@@ -9,11 +9,13 @@
 		"FullbrightMixin",
 		"GuiDioramaMixin",
 		"GuiHudMixin",
+		"LoadingOverlayMixin",
 		"LowFireMixin",
 		"MinecraftClientMixin",
 		"MouseHandlerMixin",
 		"TitleScreenRedirectMixin",
-		"VermeilMenuButtonMixin"
+		"VermeilMenuButtonMixin",
+		"WindowMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

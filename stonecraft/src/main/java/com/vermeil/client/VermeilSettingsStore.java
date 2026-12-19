@@ -52,6 +52,7 @@ public final class VermeilSettingsStore {
 		boolean capeEnabled,
 		float fovEffectsScale,
 		boolean customTitleScreen,
+		boolean darkSplash,
 		String titleScene,
 		boolean menuEmbers,
 		boolean titlePlayer,
@@ -145,6 +146,7 @@ public final class VermeilSettingsStore {
 			readBoolLocked(root, "cape", "enabled", true),
 			fovScale,
 			readBoolLocked(root, "titleScreen", "enabled", true),
+			readBoolLocked(root, "titleScreen", "darkSplash", true),
 			rawScene,
 			readBoolLocked(root, "titleScreen", "embers", true),
 			readBoolLocked(root, "titleScreen", "showPlayer", true),
@@ -276,6 +278,14 @@ public final class VermeilSettingsStore {
 
 	public static void setCustomTitleScreenEnabled(final boolean enabled) {
 		setBool("titleScreen", "enabled", enabled);
+	}
+
+	public static boolean isDarkSplashEnabled() {
+		return snapshot().darkSplash();
+	}
+
+	public static void setDarkSplashEnabled(final boolean enabled) {
+		setBool("titleScreen", "darkSplash", enabled);
 	}
 
 	/** Live 3D diorama id ("cherry-grove", "snowy-village", "lush-cave") or "panorama". */
