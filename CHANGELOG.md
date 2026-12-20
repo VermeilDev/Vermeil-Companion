@@ -1,3 +1,14 @@
+## 0.5.0
+
+### Added
+- **Original Lobby Soundtrack (CC0 1.0 Public Domain)**: Bundles 4 original, procedurally synthesized streaming Ogg Vorbis menu tracks (**Twilight Shrine**, **Obsidian Pulse**, **Starlight Embers**, and **Aurora Horizon**) paired to each Title Screen scene, with smooth equal-power fade-in, fade-out, and crossfade transitions. Automatically yields to vanilla music in-world and respects Minecraft's Master and Music volume sliders. Dedicated to the public domain under CC0 1.0 (free for videos, streams, and gameplay; see `AUDIO-LICENSE.md`).
+- **Floating Rotating Vinyl Player**: Adds a frameless spinning pixel-art vinyl disc to the bottom-right of the Title Screen that peeks briefly on track changes and smoothly expands on hover into playback controls (`Prev`, `Play/Pause`, `Next`). Toggleable and selectable under **Settings → Interface → Lobby Music / Lobby Track**.
+- **Realms & Version-Aware Friends Navigation**: Added **Realms** to the custom Title Screen across all modern versions (`1.21.11`, `26.3`, `26.4`), and native **Friends** access (with live incoming request counts) to both the Title Screen and Pause Screen on Minecraft `26.3+`.
+
+### Changed
+- **Vanilla Menu Settings Button**: Replaced the vanilla-style square button next to `Quit Game` with a lightweight top-left `[ V  Vermeil ]` smoked-glass pill displaying the active theme-synced Vermeil logo (preventing layout shifts or overlap across versions and modpacks), and enabled the `RShift` settings shortcut on vanilla Title and Pause screens.
+- **Mod Icon**: Replaced the placeholder mod icon with the official Vermeil emblem in Fabric Mod Menu and NeoForge Mods lists.
+
 ## 0.4.1
 
 ### Added
