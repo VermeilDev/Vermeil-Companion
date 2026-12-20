@@ -5,6 +5,9 @@ import com.vermeil.client.VermeilSettingsStore;
 import com.vermeil.client.gui.VermeilScreens;
 import com.vermeil.client.gui.VermeilSettingsScreen;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
 
 /**
  * Smooth hold-to-zoom camera controller (default C + mouse scroll) and
@@ -26,9 +29,13 @@ public final class VermeilZoom {
 			return;
 		}
 		boolean rshiftDown = VermeilScreens.isKeyDown(mc, InputConstants.KEY_RSHIFT);
-		if (rshiftDown && !rshiftWasDown && mc.level != null && VermeilScreens.current(mc) == null) {
-			if (VermeilScreens.tryConsumeRShift()) {
-				VermeilScreens.open(mc, new VermeilSettingsScreen(null));
+		if (rshiftDown && !rshiftWasDown) {
+			final Screen current = VermeilScreens.current(mc);
+			final boolean allowGlobalRShift = (current == null && mc.level != null)
+				|| current instanceof TitleScreen
+				|| current instanceof PauseScreen;
+			if (allowGlobalRShift && VermeilScreens.tryConsumeRShift()) {
+				VermeilScreens.open(mc, new VermeilSettingsScreen(current));
 			}
 		}
 		rshiftWasDown = rshiftDown;

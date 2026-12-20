@@ -134,7 +134,26 @@ assumed true for 1.8.9. Re-verify per target version.
   not a wholesale renderer override). Preserve vanilla behavior for every case
   your feature doesn't own.
 - Prefer code-generated/`DynamicTexture` resources registered under a `vermeil:`
-  identifier over shipping binary assets, when practical.
+  identifier over shipping binary assets, when practical. Exceptions are the
+  pre-encoded streaming lobby tracks (`assets/vermeil/sounds/music/*.ogg`) and
+  the `128×128` pixel-art vinyl disc (`assets/vermeil/textures/gui/vinyl_disc.png`).
+
+## Lobby Music & Bundled Audio Workflow
+
+The modern `stonecraft/` build bundles a 4-track ambient lobby soundtrack (`twilight_shrine`, `obsidian_pulse`, `starlight_embers`, `aurora_horizon`):
+
+- **Assets & Registration:**
+  - Streaming `.ogg` tracks live in `stonecraft/src/main/resources/assets/vermeil/sounds/music/` alongside `LICENSE.txt` (CC0 1.0).
+  - Registered in `stonecraft/src/main/resources/assets/vermeil/sounds.json` with `"stream": true` so Minecraft streams from disk without loading uncompressed PCM into RAM.
+  - Played via `AbstractTickableSoundInstance` (`SoundSource.MUSIC`, `canStartSilent() == true`) inside `com.vermeil.client.audio.VermeilLobbyMusic` for smooth equal-power sine/cosine fade-in, fade-out, and crossfade transitions (no Fabric/NeoForge loader-specific sound registry boilerplate needed; works identically on `1.21.11`, `26.3`, and `26.4`).
+  - Scene-paired defaults: `cherry-grove` → `twilight_shrine`, `snowy-village` → `aurora_horizon`, `lush-cave` → `starlight_embers`, `panorama` → `obsidian_pulse` (switching scenes crossfades to that scene's signature track; users can still skip freely at any time).
+  - Vanilla menu music is suppressed cleanly in `MusicManagerMixin` only while `VermeilLobbyMusic.shouldControlMenuMusic(mc)` is true.
+  - Title Screen rotating vinyl disc renders `assets/vermeil/textures/gui/vinyl_disc.png` (`128×128` nearest-neighbor) using `VermeilDraw.blitRotated` (`gfx.pose()` `Matrix3x2fStack`).
+- **Regenerating Tracks:**
+  1. Edit & run `node scripts/gen-lobby-music.mjs <outDir>` (pure Node.js DSP, zero deps, deterministic WAV masters).
+  2. Encode with `ffmpeg -y -i <in>.wav -c:a libvorbis -q:a 4 -metadata TITLE="..." -metadata ARTIST="VermeilDev" -metadata ALBUM="Vermeil Lobby OST" -metadata DATE="2026" -metadata LICENSE="CC0-1.0" <out>.ogg`.
+  3. Update SHA-256 hashes in both `AUDIO-LICENSE.md` and `stonecraft/src/main/resources/assets/vermeil/sounds/music/LICENSE.txt`.
+- **Licensing Boundary:** Bundled audio is strictly **CC0 1.0 Universal** (public domain), separate from the mod's **GPL-3.0** Java code. Never claim GPL/copyright on the audio files or register them with Content ID.
 
 ## Java code conventions
 

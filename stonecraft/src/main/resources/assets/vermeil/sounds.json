@@ -1,0 +1,22 @@
+{
+  "music.twilight_shrine": {
+    "sounds": [
+      { "name": "vermeil:music/twilight_shrine", "stream": true }
+    ]
+  },
+  "music.obsidian_pulse": {
+    "sounds": [
+      { "name": "vermeil:music/obsidian_pulse", "stream": true }
+    ]
+  },
+  "music.starlight_embers": {
+    "sounds": [
+      { "name": "vermeil:music/starlight_embers", "stream": true }
+    ]
+  },
+  "music.aurora_horizon": {
+    "sounds": [
+      { "name": "vermeil:music/aurora_horizon", "stream": true }
+    ]
+  }
+}

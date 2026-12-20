@@ -13,6 +13,7 @@
 		"LowFireMixin",
 		"MinecraftClientMixin",
 		"MouseHandlerMixin",
+		"MusicManagerMixin",
 		"TitleScreenRedirectMixin",
 		"VermeilMenuButtonMixin",
 		"WindowMixin"

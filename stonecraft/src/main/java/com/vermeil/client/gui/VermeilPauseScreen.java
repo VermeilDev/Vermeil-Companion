@@ -82,6 +82,13 @@ public class VermeilPauseScreen extends Screen {
 				VermeilScreens.openModsScreen(this.minecraft, this)));
 		}
 
+		if (VermeilScreens.canOpenFriends(this.minecraft)) {
+			final int pending = VermeilScreens.incomingFriendRequests(this.minecraft);
+			final String friendsLabel = pending > 0 ? ("FRIENDS (" + Math.min(pending, 99) + ")") : "FRIENDS";
+			items.add(new PauseItem(friendsLabel, false, false, () ->
+				VermeilScreens.openFriends(this.minecraft, this)));
+		}
+
 		final boolean singleplayer = this.minecraft != null && this.minecraft.hasSingleplayerServer();
 		if (singleplayer && this.minecraft.level != null) {
 			items.add(new PauseItem("WORLD & LAN", false, false, () ->

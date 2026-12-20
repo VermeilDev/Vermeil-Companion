@@ -47,10 +47,12 @@ Vermeil-Companion/
 │   ├── build.gradle.kts     # Stonecraft central build script
 │   └── settings.gradle.kts
 ├── forge/1.8.9/             # Legacy PvP coremod (Java 8, ForgeGradle 2, ASM transformer)
-├── scripts/                 # Verification and privacy check scripts
-│   └── check-privacy.mjs    # Secret, token, and absolute path hygiene scanner
+├── scripts/                 # Verification, privacy, and deterministic audio DSP scripts
+│   ├── check-privacy.mjs    # Secret, token, and absolute path hygiene scanner
+│   └── gen-lobby-music.mjs  # Deterministic Node.js DSP generator for the 4 lobby tracks
 ├── .agents/skills/          # Mod-specific AI skills (stonecraft, minecraft-mod)
 ├── .github/workflows/       # Automated CI build and release pipelines
+├── AUDIO-LICENSE.md         # CC0 1.0 Public Domain dedication, provenance & streamer FAQ
 ├── CHANGELOG.md             # Living changelog
 ├── CONTRIBUTING.md          # Closed contribution policy
 └── README.md                # Public project overview
@@ -92,7 +94,26 @@ The companion mod interacts with `Vermeil-Launcher` via a lightweight, local-onl
 
 ---
 
-## 4. Shared Ecosystem Policies & Standards
+## 4. Lobby Soundtrack & Dual-Licensing Invariant
+
+Vermeil Companion ships 4 original, procedurally synthesized ambient lobby tracks (`twilight_shrine`, `obsidian_pulse`, `starlight_embers`, `aurora_horizon`) bundled directly in `stonecraft/src/main/resources/assets/vermeil/sounds/music/*.ogg` (~5.26 MB total, Ogg Vorbis `q4`, `"stream": true` in `sounds.json`), paired with the `128×128` nearest-neighbor pixel-art disc at `assets/vermeil/textures/gui/vinyl_disc.png`.
+
+### Runtime Architecture:
+- **Playback Engine (`com.vermeil.client.audio.VermeilLobbyMusic`):** Menu-only soundtrack player driven from `MinecraftClientMixin` client ticks. Waits until the startup splash overlay finishes, pairs each Title Screen scene with its own signature track (`cherry-grove` → `twilight_shrine`, `snowy-village` → `aurora_horizon`, `lush-cave` → `starlight_embers`, `panorama` → `obsidian_pulse`), uses `AbstractTickableSoundInstance` (`SoundSource.MUSIC`, honoring Minecraft's Master & Music sliders) for smooth equal-power sine/cosine fade-in, fade-out, and crossfade transitions on track skips, scene switches, pause/resume, and world join, and auto-advances across all 4 tracks while in menus.
+- **Vanilla Menu Music Suppression (`MusicManagerMixin`):** Cancels `MusicManager.tick()` and calls `stopPlaying()` only while `VermeilLobbyMusic.shouldControlMenuMusic(mc)` is true (in menus with `titleScreen.lobbyMusic` enabled). Disabling Lobby Music or entering a world returns music control cleanly to vanilla.
+- **Settings & UI (`VermeilSettingsStore`, `SettingsCatalogBuilder`, `VermeilTitleScreen`):** Persists `titleScreen.lobbyMusic` (default `true`) and `titleScreen.lobbyMusicTrack` (default `"twilight_shrine"`). Exposed under **Settings → Interface → MENUS & COSMETICS** and via the bottom-right Obsidian Studio rotating vinyl player pill on `VermeilTitleScreen` (`VermeilDraw.blitRotated` via `gfx.pose()` `Matrix3x2fStack`).
+
+### Strict Dual-License & Provenance Rules (CC0 1.0 Audio vs. GPL-3.0 Code):
+- **Never apply GPL-3.0 or copyright claims to the bundled audio.** All `.ogg` audio files under `assets/vermeil/sounds/music/` are strictly dedicated to the public domain under **CC0 1.0 Universal**, separate from the mod's GPL-3.0-or-later Java source code (and separate from `scripts/gen-lobby-music.mjs`, whose output is explicitly not subject to the script's GPL license).
+- **Mandatory Bundled License & Provenance Sync:** Whenever any lobby track is modified or re-rendered via `node scripts/gen-lobby-music.mjs`, you MUST:
+  1. Re-encode `.ogg` via `ffmpeg -c:a libvorbis -q:a 4` with Vorbis comments (`TITLE`, `ARTIST=VermeilDev`, `ALBUM=Vermeil Lobby OST`, `DATE=2026`, `LICENSE=CC0-1.0`).
+  2. Update the SHA-256 checksums in BOTH [`AUDIO-LICENSE.md`](AUDIO-LICENSE.md) and [`stonecraft/src/main/resources/assets/vermeil/sounds/music/LICENSE.txt`](stonecraft/src/main/resources/assets/vermeil/sounds/music/LICENSE.txt).
+  3. Keep `scripts/gen-lobby-music.mjs` 100% deterministic, zero-dependency (Node.js stdlib only), and free of absolute machine paths.
+- **Anti-Content-ID Rule:** NEVER register Vermeil lobby tracks with YouTube Content ID, music aggregators/distributors with Content ID opt-in, or PROs (e.g. SOCAN). The soundtrack must remain 100% DMCA/claim-free for players, YouTubers, and streamers.
+
+---
+
+## 5. Shared Ecosystem Policies & Standards
 
 ### Zero Telemetry & Privacy-First:
 - The companion mod transmits zero analytics, zero telemetry, and zero tracking data.
@@ -111,7 +132,7 @@ The companion mod interacts with `Vermeil-Launcher` via a lightweight, local-onl
 
 ---
 
-## 5. Verification Gates & Build Commands
+## 6. Verification Gates & Build Commands
 
 Before committing any changes to `Vermeil-Companion`, run these verification gates:
 
@@ -135,7 +156,7 @@ Before committing any changes to `Vermeil-Companion`, run these verification gat
 
 ---
 
-## 6. Available Skills & Cross-Repository Ecosystem Navigation
+## 7. Available Skills & Cross-Repository Ecosystem Navigation
 
 ### Companion Mod Skills (in `.agents/skills/`):
 - `stonecraft`: Working with the Stonecraft + Stonecutter multi-loader pipeline across Fabric and NeoForge.

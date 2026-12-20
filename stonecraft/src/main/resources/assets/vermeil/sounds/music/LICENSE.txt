@@ -1,0 +1,22 @@
+Vermeil Companion — Lobby Soundtrack
+Tracks: Twilight Shrine, Obsidian Pulse, Starlight Embers, Aurora Horizon
+Origin: Procedurally synthesized for Vermeil Launcher & Vermeil Companion (VermeilDev, 2026)
+Created with AI-assisted procedural DSP code under human direction and curation.
+Zero third-party audio samples; zero diffusion/neural audio models.
+
+License: CC0 1.0 Universal (Public Domain Dedication)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+To the extent any rights exist, they are dedicated to the public domain worldwide.
+Free to listen, stream, record, share, and reuse for any purpose without restriction or attribution.
+Audio output is NOT subject to the repository's GPL-3.0 code license.
+
+Provenance & Generator Source:
+https://github.com/VermeilDev/Vermeil-Companion/blob/main/AUDIO-LICENSE.md
+https://github.com/VermeilDev/Vermeil-Companion/blob/main/scripts/gen-lobby-music.mjs
+
+SHA-256 (Bundled Ogg Vorbis):
+- twilight_shrine.ogg  : 37101c6aa36a71b2acd7b2aa7d5da613bc2d5bd421c7b32f51e1999d88ce1d44
+- obsidian_pulse.ogg   : 62fdfb6d6cf5062374918a536188461e57ca9d6f5587e8673d9a443bbfac9ee6
+- starlight_embers.ogg : f29f2cc8ad8135e4158624adc1bc60e8bd22dd1b26aa31a6e787cbfb9c3f791f
+- aurora_horizon.ogg   : b1fb0f57bd81f83365300fbd896f531f96fa9663bcd4c45d0cfe2f23860bf500

@@ -21,7 +21,7 @@ The **Vermeil Companion Mod** is a lightweight, zero-overhead client mod that co
 
 ### ✨ Features
 
-* 🏔️ **3D Voxel Title Dioramas:** Real-time depth-tested 3D scenes (Cherry Shrine, Snowy Village, Lush Cave) with 3D extruded clouds, radial firelight, ambient particles, and your live mouse-tracking player character — automatically released from memory in-world.
+* 🏔️ **3D Voxel Title Dioramas & Lobby Soundtrack:** Real-time depth-tested 3D scenes (Cherry Shrine, Snowy Village, Lush Cave) with 3D extruded clouds, radial firelight, ambient particles, your live mouse-tracking player character, and a built-in 4-track ambient lobby soundtrack with a rotating pixel vinyl player — automatically released and silenced in-world.
 * 🖥️ **Obsidian Studio Menus & Unified Settings (`RShift`):** Custom Title, Pause, World Select, and Multiplayer screens paired with a centered searchable settings hub covering Vermeil options, vanilla controls/video/audio/packs/language, and third-party mod screens.
 * 🎴 **Custom Cape Rendering:** Renders custom static and animated player capes designed in the launcher's 3D Character Studio with full cloth-physics mod compatibility.
 * 🔭 **Lightweight QoL & Minimal HUD:** Smooth camera zoom (`Hold C`), Fullbright, Low Fire overlay reduction, Dynamic FOV control across all versions, and an optional compact HUD pill.
@@ -90,4 +90,5 @@ The Vermeil Companion Mod builds on the incredible tooling created by the Minecr
 
 ### 📜 License
 
-Licensed under the **GNU General Public License v3.0** (GPL-3.0). See [LICENSE](LICENSE) for details.
+* **Source Code:** Licensed under the **GNU General Public License v3.0** (GPL-3.0). See [LICENSE](LICENSE) for details.
+* **Bundled Lobby Music (`assets/vermeil/sounds/music/*.ogg`):** Dedicated to the public domain under **CC0 1.0 Universal** — free to use in videos, streams, and gameplay with zero Content ID / DMCA restrictions. See [AUDIO-LICENSE.md](AUDIO-LICENSE.md) for provenance, SHA-256 hashes, and the deterministic DSP generator script ([`scripts/gen-lobby-music.mjs`](scripts/gen-lobby-music.mjs)).

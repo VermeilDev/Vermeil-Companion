@@ -1,6 +1,7 @@
 package com.vermeil.client.mixin;
 
 import com.vermeil.client.VermeilSettingsStore;
+import com.vermeil.client.audio.VermeilLobbyMusic;
 import com.vermeil.client.cape.VermeilCape;
 import com.vermeil.client.gui.VermeilScreens;
 import com.vermeil.client.gui.diorama.TitleDioramaRenderer;
@@ -28,6 +29,7 @@ public class MinecraftClientMixin {
 		}
 		VermeilCape.tickReload(mc);
 		VermeilSettingsStore.tickSync();
+		VermeilLobbyMusic.tick(mc);
 		VermeilZoom.tick(mc);
 	}
 }

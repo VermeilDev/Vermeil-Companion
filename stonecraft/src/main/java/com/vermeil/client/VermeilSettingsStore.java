@@ -53,6 +53,8 @@ public final class VermeilSettingsStore {
 		float fovEffectsScale,
 		boolean customTitleScreen,
 		boolean darkSplash,
+		boolean lobbyMusic,
+		String lobbyMusicTrack,
 		String titleScene,
 		boolean menuEmbers,
 		boolean titlePlayer,
@@ -147,6 +149,8 @@ public final class VermeilSettingsStore {
 			fovScale,
 			readBoolLocked(root, "titleScreen", "enabled", true),
 			readBoolLocked(root, "titleScreen", "darkSplash", true),
+			readBoolLocked(root, "titleScreen", "lobbyMusic", true),
+			readStringLocked(root, "titleScreen", "lobbyMusicTrack", "twilight_shrine"),
 			rawScene,
 			readBoolLocked(root, "titleScreen", "embers", true),
 			readBoolLocked(root, "titleScreen", "showPlayer", true),
@@ -286,6 +290,22 @@ public final class VermeilSettingsStore {
 
 	public static void setDarkSplashEnabled(final boolean enabled) {
 		setBool("titleScreen", "darkSplash", enabled);
+	}
+
+	public static boolean isLobbyMusicEnabled() {
+		return snapshot().lobbyMusic();
+	}
+
+	public static void setLobbyMusicEnabled(final boolean enabled) {
+		setBool("titleScreen", "lobbyMusic", enabled);
+	}
+
+	public static String getLobbyMusicTrack() {
+		return snapshot().lobbyMusicTrack();
+	}
+
+	public static void setLobbyMusicTrack(final String trackId) {
+		setString("titleScreen", "lobbyMusicTrack", trackId);
 	}
 
 	/** Live 3D diorama id ("cherry-grove", "snowy-village", "lush-cave") or "panorama". */

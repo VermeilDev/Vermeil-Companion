@@ -143,6 +143,49 @@ public final class VermeilScreens {
 		*///?}
 	}
 
+	public static void openRealms(final Minecraft mc, final Screen parent) {
+		if (mc == null) {
+			return;
+		}
+		open(mc, new com.mojang.realmsclient.RealmsMainScreen(parent));
+	}
+
+	/** Whether Minecraft's native Friends overlay exists on this version and is enabled for this account. */
+	public static boolean canOpenFriends(final Minecraft mc) {
+		if (mc == null) {
+			return false;
+		}
+		//? if >=26.3 {
+		return mc.getPlayerSocialManager() != null && mc.getPlayerSocialManager().isFriendListEnabled();
+		//?} else {
+		/*return false;
+		*///?}
+	}
+
+	/** Number of pending incoming friend requests (0 on versions without the Friends system). */
+	public static int incomingFriendRequests(final Minecraft mc) {
+		if (!canOpenFriends(mc)) {
+			return 0;
+		}
+		//? if >=26.3 {
+		return mc.getPlayerSocialManager().getIncomingRequests().size();
+		//?} else {
+		/*return 0;
+		*///?}
+	}
+
+	public static void openFriends(final Minecraft mc, final Screen parent) {
+		if (!canOpenFriends(mc)) {
+			return;
+		}
+		//? if >=26.4 {
+		/*open(mc, new net.minecraft.client.gui.screens.friends.FriendsOverlayScreen(mc, parent));
+		*///?}
+		//? if =26.3 {
+		open(mc, new net.minecraft.client.gui.screens.friends.FriendsOverlayScreen(parent));
+		//?}
+	}
+
 	public static boolean hasModsScreen() {
 		ensureModsScreenLookup();
 		return modsScreenCtor != null;

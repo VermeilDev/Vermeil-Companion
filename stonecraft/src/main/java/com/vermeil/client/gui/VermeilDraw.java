@@ -321,6 +321,25 @@ public final class VermeilDraw {
 		//?}
 	}
 
+	/** Draws a square texture rotated smoothly around its screen-space center (e.g. spinning vinyl disc). */
+	public void blitRotated(
+		final Identifier texture,
+		final float centerX,
+		final float centerY,
+		final int size,
+		final int texW,
+		final int texH,
+		final float angleRad,
+		final int tint
+	) {
+		final int half = size / 2;
+		gfx.pose().pushMatrix();
+		gfx.pose().translate(centerX, centerY);
+		gfx.pose().rotate(angleRad);
+		blit(texture, -half, -half, size, size, texW, texH, tint);
+		gfx.pose().popMatrix();
+	}
+
 	/** Version-safe static NativeImage registration into Minecraft's TextureManager (takes ownership of {@code image}). */
 	public static void registerDynamicTexture(
 		final Minecraft mc,

@@ -1,6 +1,7 @@
 package com.vermeil.client.gui.settings;
 
 import com.vermeil.client.VermeilSettingsStore;
+import com.vermeil.client.audio.VermeilLobbyMusic;
 import com.vermeil.client.cape.VermeilCape;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -95,6 +96,18 @@ public final class SettingsCatalogBuilder {
 			"splash loading boot intro dark mode mojang", false, OptionFlag.NONE, null,
 			VermeilSettingsStore::isDarkSplashEnabled,
 			VermeilSettingsStore::setDarkSplashEnabled
+		));
+		nodes.add(new SettingNode.ToggleNode(
+			c, "lobby_music", "Lobby Music", "Original Vermeil soundtrack & vinyl player on menus",
+			"music audio lobby soundtrack vinyl ost song", false, OptionFlag.NONE, null,
+			VermeilSettingsStore::isLobbyMusicEnabled,
+			v -> VermeilLobbyMusic.onSettingToggled(mc, v)
+		));
+		nodes.add(new SettingNode.CycleNode(
+			c, "lobby_track", "Lobby Track", "Active menu soundtrack (matched per scene; skip anytime)",
+			"music song track twilight obsidian starlight aurora", false, OptionFlag.NONE, null,
+			() -> VermeilLobbyMusic.currentTrack().title(),
+			delta -> VermeilLobbyMusic.stepTrack(mc, delta)
 		));
 		nodes.add(new SettingNode.ToggleNode(
 			c, "custom_cape", "Custom Cape", "Render active cape from Vermeil Launcher",
